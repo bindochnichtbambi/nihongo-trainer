@@ -30,10 +30,11 @@ Persönliche Lern-App für Japanisch, gebaut für **eine Person**:
 - Familie (Stammbaum, bescheidene/höfliche Wörter, Anrede, Quiz)
 - Test (Kranich-Kachel: 10 oder 25 gemischte Fragen aus Wortschatz, Hören, Grammatik, Satzbau, Lesen, Kanji, Zahlen; Auswertung nach Bereichen, Origami-Kranich fliegt / hüpft / faltet sich zum Papier)
 - Reise-Spickzettel (breite Kachel unten, `js/travel.js`): Sätze nach Situation, „Zeigen“ = gross auf dem Bildschirm, ★ = „Meine“
-- Startseite: Lern-Serie (Kranich springt auf Trittsteinen der letzten 7 Tage) und Sicherungs-Erinnerung
+- Startseite: ganz oben Wochen-Karte (`streakHero`: Wolken mit Kranich über den Tagen 月–日 mit Datum, darunter Titel „れんぞく Lern-Serie“ und Tage am Stück; der Kranich sitzt auf der Wolke des letzten Lerntags und springt nach dem Lernen auf die Wolke von heute) und Sicherungs-Erinnerung
+- Origami-Kranich (`#i-crane`, Test-Auswertung): flach ohne Kontur in rosé/rot/navy wie die anderen Symbole, Form nach Vorlage gespiegelt (Kopf links). Die Person hat viele Varianten verworfen – Form so lassen.
 - Haus (Bild von aussen mit Stockwerken, Grundriss 3LDK, Zimmer mit Möbeln; Wohnformen, Stockwerk-Lesungen, Quiz)
 - Kanji (Lernkarten mit Merkbild, Eselsbrücke, Lesungen, Beispielen; Lernrunden mit Wiederholung; Liste aller Kanji; Kana-Tabelle)
-- Schreiben (Kana und Kanji mit Strichprüfung)
+- Schreiben (Kana und Kanji mit Strichprüfung; Diktat: Wort wird vorgelesen und mit dem Pinsel geschrieben, nur Zeichen aus den gewählten Gruppen)
 - Spiele (Kana-Regen, Sushi-Band, Satz-Puzzle, Kanji-Memory)
 - Einstellungen (blauer Knopf oben)
 
@@ -64,7 +65,7 @@ Persönliche Lern-App für Japanisch, gebaut für **eine Person**:
 | `js/house.js` | `HOUSE` (3 Bilder: `out`, `rooms`, `in`, je `art` + `items` mit Tipp-Fläche `box`), `HOUSE_TYPES`, `HOUSE_PLANS`, `HOUSE_FLOORS` |
 | `js/travel.js` | `TRAVEL`: Reise-Spickzettel, je Situation `items` `[kana, Japanisch zum Zeigen, deutsch, Hinweis?]` |
 | `js/dialogs.js` | 22 Dialoge (Lektion 1–18 und Reise), 13 Bücher (`STORIES`, nach Lektion sortiert), Szenen (`SCENES`), Glossar (`GLOSS`), Füllwörter (`FILLERS`). Rollen: `[Name, Avatar, Stimme?]`, Stimme m/f/g/b/o, sonst nach Avatar |
-| `js/grammar.js` | 23 Grammatik-Themen (`GRAMMAR`, Reihenfolge nach `l`) und Fragewörter (`QWORDS`) (eigene Erklärungen, Beispiele, Lückensätze; erste Antwort = richtig) |
+| `js/grammar.js` | 24 Grammatik-Themen (u. a. höfliche Wörter お〜・ご〜・どちら) (`GRAMMAR`, Reihenfolge nach `l`) und Fragewörter (`QWORDS`) (eigene Erklärungen, Beispiele, Lückensätze; erste Antwort = richtig) |
 | `js/games-data.js` | Daten für die Spiele: Kana-Listen und Verwechslungspaare, Sushi-Kategorien, Satz-Puzzles |
 | `js/tadoku.js` | Linkliste zu kostenlosen Tadoku-Büchern (nur Titel und ID) |
 | `sw.js` | Service Worker mit `VERSION` und `FILES` |

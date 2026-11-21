@@ -560,7 +560,7 @@ h1, h2, .tile b, .btn, .stat b { font-family: var(--sans); }
 .gap { display: inline-block; min-width: 2.2em; border-bottom: 3px solid var(--accent); margin: 0 3px; text-align: center; }
 .gap.filled { color: var(--good); font-weight: 700; border-color: var(--good); }
 /* Lektionen-Kachel im selben Rosa wie der Knopf „Gelernte Wörter üben“ */
-[data-theme="stamp"] #m-groups.tile { background: var(--surface-2); }
+[data-theme="stamp"] #m-groups.tile, [data-theme="stamp"] #m-trip.tile { background: var(--surface-2); }
 /* Startseite: beide Lern-Knöpfe nebeneinander */
 .home-btns .btn { padding: 13px 8px; font-size: 15px; line-height: 1.2; }
 
@@ -916,21 +916,46 @@ h1, h2, .tile b, .btn, .stat b { font-family: var(--sans); }
 .backup-box { margin-bottom: 10px; }
 .backup-box .row .btn { margin: 0; padding: 9px 12px; font-size: 14px; }
 
-/* Lern-Serie: Kranich auf Trittsteinen */
-.streak { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 6px; }
-.st-svg { width: 100%; height: auto; display: block; overflow: visible; }
-.st-stone { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
-.st-stone.on { fill: var(--d); stroke: var(--b); }
-.st-stone.today { stroke-dasharray: 4 3; stroke: var(--b); }
-.st-stone.today.on { stroke-dasharray: none; fill: var(--b); }
-.st-wd { font: 600 11px var(--jp); fill: var(--muted); }
-.st-wd.today { fill: var(--accent); }
-.st-crane { transform-box: view-box; }
-.st-crane.hop { animation: st-hop .9s cubic-bezier(.4,0,.3,1) .4s both; }
-.st-crane.pop { animation: st-pop .4s ease-out both; }
-@keyframes st-hop { 0% { transform: translate(-50px, 0); } 45% { transform: translate(-25px, -26px); } 85% { transform: translate(0, 2px); } 100% { transform: translate(0, 0); } }
-@keyframes st-pop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .st-crane { animation: none !important; } }
+/* Lern-Serie: Wochen-Karte mit Kranich (ganz oben auf der Startseite) */
+.streak-hero { padding: 12px 10px 12px; background: var(--tile-b, var(--surface)); overflow: hidden; }
+.sh-title { font: 600 18px var(--sans); margin: 0; }
+.sh-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 10px 4px 0; }
+.sh-title .jp { color: var(--accent); font-size: 15px; margin-right: 4px; }
+.sh-week { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.sh-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.sh-day { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0 7px; border-radius: 12px; background: var(--surface); border: 1.5px solid transparent; }
+.sh-day .jp { font-size: 12px; color: var(--muted); }
+.sh-day b { font: 600 16px var(--sans); line-height: 1.1; }
+.on .sh-day { background: var(--a); color: var(--c); }
+.on .sh-day .jp { color: var(--d); }
+.today .sh-day { border-color: var(--b); }
+.today:not(.on) .sh-day { border-style: dashed; }
+.future .sh-day { opacity: .45; background: transparent; border-color: var(--line); }
+.sh-cloud { width: 116%; max-width: 58px; height: auto; margin: 46px 0 6px; display: block; overflow: visible; }
+.sh-cloud path { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; stroke-linejoin: round; }
+.on .sh-cloud path { fill: #fdebe8; stroke: #273560; }
+.today:not(.on) .sh-cloud path { stroke: var(--b); stroke-dasharray: 3 2.5; }
+.future .sh-cloud { opacity: .45; }
+.sh-info { margin: 10px 0 0; }
+.sh-crane { position: absolute; top: 2px; width: 70px; height: 53px; margin-left: -34px; pointer-events: none; }
+.sh-crane svg { width: 100%; height: 100%; display: block; overflow: visible; transform-origin: 50% 100%; }
+.sh-crane.wait svg { transform: scale(.85); opacity: .55; }
+.sh-crane.proud svg { animation: sh-bob 2.4s ease-in-out infinite alternate; }
+.sh-crane.hop { animation: sh-slide 1s cubic-bezier(.45,0,.3,1) .4s both; }
+.sh-crane.hop svg { animation: sh-arc 1s ease-in-out .4s both, sh-bob 2.4s ease-in-out 1.5s infinite alternate; }
+.sh-crane.drop svg { animation: sh-drop 1s cubic-bezier(.3,0,.3,1) .3s both, sh-bob 2.4s ease-in-out 1.4s infinite alternate; }
+@keyframes sh-slide { from { left: var(--from); } }
+@keyframes sh-arc { 0% { transform: none; } 45% { transform: translateY(-38px) rotate(-8deg); } 85% { transform: translateY(2px) scale(1.06, .94); } 100% { transform: none; } }
+@keyframes sh-drop { 0% { transform: translateY(-60px) rotate(-10deg); opacity: 0; } 70% { transform: translateY(3px) scale(1.06, .94); opacity: 1; } 100% { transform: none; } }
+@keyframes sh-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .sh-crane, .sh-crane svg { animation: none !important; } }
+/* Test-Kranich: rosa Papier mit blauer Kontur, Flügel um ihre eigene Kante bewegen */
+.crane-stage .cr-p, .crane-stage .cr-p2, .crane-stage .cr-line { stroke: #273560; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.crane-stage .cr-p { fill: #fdebe8; } .crane-stage .cr-p2 { fill: #f6cdc7; }
+.crane-stage .cr-line { fill: none; stroke-width: 2.2; }
+.crane-stage .cr-crease { stroke: #273560; }
+.crane-stage .cr-wing { transform-box: fill-box; transform-origin: 50% 100%; }
+.crane-stage .cr-wing.near { transform-origin: 30% 0; }
 
 /* Gespräche: Nur hören */
 .dlg-tabs button { font-size: 13px; padding: 9px 2px; }
@@ -965,3 +990,27 @@ h1, h2, .tile b, .btn, .stat b { font-family: var(--sans); }
 .sb-de { font-size: 16px; color: #777; }
 .sb-row { display: flex; gap: 10px; margin-top: 18px; }
 .sb-row .btn { margin: 0; }
+
+/* Grammatik: kleine Tabelle in der Erklärung (z. B. höfliche Wörter) */
+.gram-table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 4px 0 2px; }
+.gram-table th { text-align: left; font: 600 12px var(--sans); color: var(--muted); padding: 4px; border-bottom: 1px solid var(--line); }
+.gram-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.gram-table td:nth-child(-n+2) { font-family: var(--jp); }
+.gram-table td:last-child { color: var(--muted); font-size: 13px; }
+.gram-table tr:last-child td { border-bottom: 0; }
+
+/* Schreiben: Diktat */
+.dict-btn { width: 100%; margin: 8px 0 0; }
+.dict-say { display: block; margin: 0 auto 6px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-size: 28px; cursor: pointer; }
+.dict-word { display: flex; justify-content: center; gap: 6px; margin: 8px 0 2px; min-height: 44px; }
+.dict-word b, .dict-word i { width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 500; font-style: normal; border-radius: 8px; }
+.dict-word b { background: var(--surface-2); }
+.dict-word i { border: 2px dashed var(--line); }
+.dict-word i.cur { border-color: var(--accent); }
+.sh-stat { font-size: 14px; white-space: nowrap; }
+.sh-stat b { color: var(--accent); font-size: 16px; }
+/* Test-Kranich (Vorlage: gespiegelter Silhouetten-Kranich) – Linien in seinem grossen Massstab */
+.crane-stage .cr-big .cr-p, .crane-stage .cr-big .cr-p2 { stroke-width: 15; }
+.crane-stage .cr-wing.near { transform-origin: 15% 30%; }
+/* Kranich flach ohne Kontur (wie die anderen Bilder) */
+.crane-stage .cr-crease { stroke: var(--c); stroke-dasharray: none; stroke-width: 1.5; }

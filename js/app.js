@@ -4,6 +4,13 @@
   const DAY = 86400000;
   const INTERVALS = [0, 1, 2, 4, 7, 14, 30, 60, 120]; // Tage je Box
   const STAGES = ["Kennenlernen", "Bedeutung wählen", "Erinnern", "Aussprechen", "Schreiben"];
+  // Antwortwörter: was die Spracherkennung bei kurzem „はい“ / „いいえ“ oft stattdessen liefert (alles in Hiragana bzw. klein)
+  const SPEECH_ALIAS = {
+    "はい": ["はい", "はーい", "はぁい", "はいー", "入", "灰", "肺", "杯", "愛", "あい", "hi", "high", "hai"],
+    "いいえ": ["いいえ", "いえ", "いいや", "いや", "家", "いいえー", "いーえ", "言え", "良いえ", "iie"],
+    "ええ": ["ええ", "えー", "え", "絵", "ee"],
+    "うん": ["うん", "運", "うーん", "un"],
+  };
   const SCRIPTS = { romaji: "A", kana: "あ", kanji: "漢" };
 
   // ---------- Speicher ----------
@@ -272,22 +279,27 @@
     if (n > (DB.streakBest || 0)) { DB.streakBest = n; save(); }
     return { n, learnedToday, today, best: DB.streakBest || 0 };
   }
-  function streakStrip() {
-    const S = streakInfo(), now = Date.now(), WD = ["日", "月", "火", "水", "木", "金", "土"];
-    const days = Array.from({ length: 7 }, (_, i) => { const t = now - (6 - i) * DAY; return { k: dayKey(t), wd: WD[new Date(t).getDay()], on: (DB.log[dayKey(t)] || 0) > 0, today: i === 6 }; });
-    const x = i => 25 + i * 50;
-    // Kranich steht auf dem letzten Lerntag der Serie (heute oder gestern), sonst am Anfang des heutigen Steins
-    const at = S.learnedToday ? 6 : S.n ? 5 : -1;
-    const hop = S.learnedToday && S.n >= 2 && DB.streakSeen !== S.today;
-    if (S.learnedToday && DB.streakSeen !== S.today) { DB.streakSeen = S.today; save(); }
-    const stones = days.map((d, i) => `<ellipse class="st-stone${d.on ? " on" : ""}${d.today ? " today" : ""}" cx="${x(i)}" cy="56" rx="19" ry="7"/>
-      <text class="st-wd${d.today ? " today" : ""}" x="${x(i)}" y="76" text-anchor="middle">${d.today ? "きょう" : d.wd}</text>`).join("");
-    const crane = at >= 0 ? `<use href="#i-crane" class="st-crane${hop ? " hop" : " pop"}" x="${x(at) - 22}" y="18" width="44" height="34"/>` : "";
-    const msg = S.learnedToday ? `<b>${S.n} ${S.n === 1 ? "Tag" : "Tage"} am Stück</b> gelernt${S.n >= 2 ? " – der Kranich springt weiter!" : "."}`
-      : S.n ? `<b>${S.n} ${S.n === 1 ? "Tag" : "Tage"} am Stück</b> – lerne heute, dann springt der Kranich weiter.`
-      : `Lerne heute, dann landet der Kranich auf dem ersten Stein.`;
-    return `<div class="streak"><svg class="st-svg" viewBox="0 0 350 82">${stones}${crane}</svg>
-      <p class="small center" style="margin:2px 0 0">${msg}${S.best > 1 ? ` <span class="muted">· Rekord ${S.best}</span>` : ""}</p></div>`;
+  // Wochen-Karte ganz oben: Titel, Wochentage Mo–So mit Datum, darunter Wolken.
+  // Der Kranich sitzt auf der Wolke des letzten Lerntags und springt beim ersten Öffnen nach dem Lernen auf die Wolke von heute.
+  function streakHero() {
+    const S = streakInfo(), now = Date.now(), WD = ["月", "火", "水", "木", "金", "土", "日"];
+    const idx = (new Date(now).getDay() + 6) % 7;   // Montag = 0
+    const days = WD.map((wd, i) => { const t = now + (i - idx) * DAY; return { wd, date: new Date(t).getDate(), on: i <= idx && (DB.log[dayKey(t)] || 0) > 0, today: i === idx, future: i > idx }; });
+    const jump = S.learnedToday && DB.streakSeen !== S.today;
+    if (jump) { DB.streakSeen = S.today; save(); }
+    const col = S.learnedToday || !S.n || !idx ? idx : idx - 1;
+    const from = jump && S.n >= 2 && idx ? idx - 1 : -1;   // -1 = fliegt von oben ein
+    const pos = i => `calc(${(i + .5).toFixed(1)} * 100% / 7)`;
+    const cls = jump ? (from >= 0 ? " hop" : " drop") : S.learnedToday ? " proud" : S.n ? "" : " wait";
+    const cloud = `<svg class="sh-cloud" viewBox="0 0 50 26"><path d="M9 23 C2 23 2 14 9 14 C9 7 18 5 21 10 C24 3 35 3 36 11 C43 9 47 16 43 20 C46 23 44 23 41 23 Z"/></svg>`;
+    // unten nur die Zahl, ohne Hinweis-Satz (Wunsch der Person)
+    const info = `<span class="sh-stat"><b>${S.n}</b> ${S.n === 1 ? "Tag" : "Tage"} <span class="muted">· Rekord</span> <b>${S.best}</b></span>`;
+    return `<div class="card streak-hero">
+      <div class="sh-week">${days.map(d => `<div class="sh-col${d.on ? " on" : ""}${d.today ? " today" : ""}${d.future ? " future" : ""}">
+        ${cloud}<div class="sh-day"><span class="jp">${d.wd}</span><b>${d.date}</b></div></div>`).join("")}
+        <div class="sh-crane${cls}" style="left:${pos(col)};--from:${pos(from >= 0 ? from : col)}"><svg aria-hidden="true"><use href="#i-crane"/></svg></div></div>
+      <div class="sh-foot"><h2 class="sh-title"><span class="jp">れんぞく</span> Lern-Serie</h2>${info}</div>
+    </div>`;
   }
   function home() {
     current = { rerender: home };
@@ -299,6 +311,7 @@
     const today = new Date().toISOString().slice(0, 10);
     const todayCount = DB.log[today] || 0;
     show("日本語 Trainer", `
+      ${streakHero()}
       <div class="card stats-card">
         <div class="stats">
           <div class="stat"><b>${due}</b><span>fällig</span></div>
@@ -308,7 +321,6 @@
         <div class="row home-btns"><button class="btn primary" id="go">${due + learning + fresh ? "Vokabeln lernen" : "Alles erledigt 🎉"}</button>
         <button class="btn" id="practice">Gelernte üben</button></div>
         <p class="small muted center" style="margin:8px 0 0">${fresh} neue Wörter verfügbar · heute ${todayCount} Karten</p>
-        ${streakStrip()}
       </div>
       ${backupBanner()}
       ${wideTile("m-groups", "torii", "📚", "Lektionen", `${DB.groups.length} von ${GROUPS.length} aktiv`)}
@@ -533,10 +545,14 @@
         return;
       }
       // Sehr kurze Wörter (z. B. え = Bild) erkennt die Spracherkennung allein kaum. Darum darf man sie in einen kleinen Satz packen.
-      const short = Kana.stripJP(w.kana).length <= 2 && !w.p;
+      // Antwortwörter wie はい / いいえ passen nicht in „これは … です“ – dort helfen Varianten, die die Erkennung oft liefert.
+      const bare = Kana.stripJP(w.kana), reply = SPEECH_ALIAS[bare];
+      const short = !reply && bare.length <= 2 && !w.p;
+      const gap = DB.settings.script === "romaji" ? "___" : "＿＿";
       show(title, cardShell(task, `
         <div class="prompt"><div class="de">${esc(w.de)}</div><div class="sub">Tippe aufs Mikrofon und sprich auf Japanisch</div></div>
-        ${short ? tipBox(`Kurzes Wort: Sag es am besten in einem kleinen Satz, zum Beispiel „<span class="jp">${esc(scriptText(Kana.stripJP(w.kana) + " です", "", true))}</span>“ oder „<span class="jp">${esc(scriptText("これは " + Kana.stripJP(w.kana) + " です", "", true))}</span>“. Das wird viel besser erkannt.`) : ""}
+        ${short ? tipBox(`Kurzes Wort: Sag es am besten in einem kleinen Satz, zum Beispiel „<span class="jp">${gap} ${esc(scriptText("です", "", true))}</span>“ oder „<span class="jp">${esc(scriptText("これは", "", true))} ${gap} ${esc(scriptText("です", "", true))}</span>“. Das wird viel besser erkannt.`)
+          : reply ? tipBox(`Kurzes Wort: Sprich es deutlich und nicht zu schnell. Du kannst es auch zweimal sagen.`) : ""}
         <button class="mic" id="mic" aria-label="Sprechen">🎤</button>
         <div id="area"></div>
         <button class="btn" id="skip">Überspringen / Aufdecken</button>`), { back: backHome });
@@ -552,7 +568,8 @@
           const frame = s => Kana.stripJP(s).replace(/^(これは|それは|あれは|これ|わ)/, "").replace(/(です|でした|ですか|だ|を|が|は)$/, "");
           const targets = [Kana.stripJP(w.kana), w.kanji && Kana.stripJP(w.kanji)].filter(Boolean);
           const shortOk = short && alts.some(a => targets.includes(frame(a)) || targets.includes(Kana.stripJP(a)));
-          const ok = shortOk || score >= (w.p ? 0.75 : 0.85);
+          const replyOk = reply && alts.some(a => { const s = Kana.stripJP(a).toLowerCase(); return reply.includes(s) || reply.some(r => s === r + r); });
+          const ok = shortOk || replyOk || score >= (w.p ? 0.75 : 0.85);
           result(ok, alts[0]);
         }, err => {
           mic.classList.remove("listening"); rec = null;
@@ -1241,6 +1258,7 @@
           <button data-m="free" class="${W.mode === "free" ? "on" : ""}">Aus dem Kopf</button>
         </div></div>
         <div class="opt-btns"><button class="btn primary" id="wstart">Üben (10)</button><button class="btn" id="wgrid"><svg class="btn-ic"><use href="#i-scroll"/></svg>Liste</button></div>
+        <button class="btn dict-btn" id="wdict">🔊 Diktat: Wort hören und schreiben</button>
       </div>
       <h2>Was willst du üben?</h2>
       ${sets}
@@ -1265,6 +1283,57 @@
       writeSession(shuffle(picked), writeView);
     };
     $("#wgrid").onclick = writeGrid;
+    $("#wdict").onclick = () => {
+      const words = dictWords();
+      if (!words.length) return toast("Keine passenden Wörter – wähle z. B. Hiragana oder Katakana aus");
+      dictSession(words, writeView);
+    };
+  }
+
+  // ---------- Diktat: ein Wort wird vorgelesen, man schreibt es Zeichen für Zeichen ----------
+  // Es kommen nur Wörter, deren Zeichen in den gewählten Gruppen vorkommen (Kana mit ゛/゜, kleine Kana und ー gehen mit).
+  const SMALL_KANA = { "ぁ": "あ", "ぃ": "い", "ぅ": "う", "ぇ": "え", "ぉ": "お", "ゃ": "や", "ゅ": "ゆ", "ょ": "よ", "っ": "つ", "ゎ": "わ" };
+  function dictWords(n = 5) {
+    const W = writeState(), sets = allSets().filter(s => W.sets.includes(s.id));
+    const ok = new Set(sets.flatMap(s => s.chars.map(x => x.c)));
+    const kata = W.sets.includes("kata");
+    const base = c => { const h = Kana.toHira(c); const b = SMALL_KANA[h] || h.normalize("NFD")[0]; return c === h ? b : String.fromCharCode(b.charCodeAt(0) + 0x60); };
+    const allowed = c => ok.has(c) || ok.has(base(c)) || (c === "ー" && kata);
+    const fits = s => s && [...s].length >= 2 && [...s].length <= 5 && [...s].every(allowed);
+    const seen = new Set(), list = [];
+    for (const w of activeWords()) {
+      if (w.p) continue;
+      const kana = w.kana.replace(/[\s〜～]/g, ""), kanji = (w.kanji || "").replace(/[\s〜～]/g, "");
+      const target = Kana.hasKanji(kanji) && fits(kanji) ? kanji : fits(kana) && !/[。、？！]/.test(kana) ? kana : null;
+      if (!target || seen.has(target)) continue;
+      seen.add(target);
+      const p = prog(w);
+      list.push({ target, kana, de: w.de, k: (p ? -1 : 0) + Math.random() * 1.5 });   // schon gelernte Wörter etwas bevorzugen
+    }
+    return list.sort((a, b) => a.k - b.k).slice(0, n);
+  }
+  function dictSession(words, onExit) {
+    const R = { i: 0, perfect: 0 };
+    const nextWord = () => {
+      if (R.i >= words.length) {
+        current = null;
+        show("Diktat", `<div class="card center"><div class="big-emoji">${R.perfect >= words.length * 0.8 ? "🏆" : "✍️"}</div>
+          <h2>${R.perfect} von ${words.length} Wörtern fehlerfrei</h2>
+          <button class="btn primary" id="again">Neue Wörter</button><button class="btn" id="back">Zurück</button></div>`, { back: onExit });
+        $("#again").onclick = () => { const w = dictWords(); w.length ? dictSession(w, onExit) : onExit(); }; $("#back").onclick = onExit; return;
+      }
+      const word = words[R.i++], chars = [...word.target];
+      let pos = 0, wordPerfect = true;
+      const nextChar = () => {
+        if (pos >= chars.length) { if (wordPerfect) R.perfect++; return nextWord(); }
+        const c = chars[pos];
+        const set = allSets().find(s => s.chars.some(x => x.c === c)) || { kind: Kana.hasKanji(c) ? "kanji" : "kana", name: "" };
+        writeChar({ c, set }, `Wort ${R.i}/${words.length}`, R.i - 1, words.length, perfect => { if (!perfect) wordPerfect = false; pos++; nextChar(); }, onExit,
+          { word, chars, pos, last: pos === chars.length - 1 });
+      };
+      nextChar();
+    };
+    nextWord();
   }
 
   function writeGrid() {
@@ -1298,11 +1367,17 @@
     next();
   }
 
-  function writeChar(item, counter, doneN, total, onDone, onExit) {
-    const W = writeState(), mode = W.mode, isKana = item.set.kind === "kana";
+  function writeChar(item, counter, doneN, total, onDone, onExit, dict) {
+    const W = writeState(), mode = dict ? "free" : W.mode, isKana = item.set.kind === "kana";
     const ch = item.c;
     let prompt;
-    if (isKana) {
+    if (dict) {
+      // Diktat: nur hören – fertige Zeichen werden gezeigt, die übrigen als leere Kästchen
+      prompt = `<button class="dict-say" id="d-say" aria-label="Wort anhören">🔊</button>
+        <div class="sub">Hör zu und schreib das Wort – Zeichen ${dict.pos + 1} von ${dict.chars.length}</div>
+        <div class="dict-word jp">${dict.chars.map((c, i) => i < dict.pos ? `<b>${esc(c)}</b>` : `<i class="${i === dict.pos ? "cur" : ""}"></i>`).join("")}</div>
+        <div class="sub small">${Kana.hasKanji(dict.word.target) ? `Bedeutung: ${esc(dict.word.de)}` : "&nbsp;"}</div>`;
+    } else if (isKana) {
       prompt = `<div class="de">${esc(item.r)}</div><div class="sub">${esc(item.set.name)} schreiben</div>`;
     } else {
       const rd = s => s ? esc(DB.settings.script === "romaji" ? Kana.kanaToRomaji(s.replace(/[()・]/g, m => m === "・" ? " / " : "")) : s) : "–";
@@ -1311,11 +1386,11 @@
         <div class="sub">kun: <span class="jp">${rd(item.kun)}</span> · on: <span class="jp">${rd(item.on)}</span></div>
         ${ex.length ? `<div class="sub small">${ex.map(w => `<span class="jp">${esc(mode === "free" ? w.kanji.replace(new RegExp(ch, "g"), "□") : w.kanji)}</span> ${esc(w.de)}`).join(" · ")}</div>` : ""}`;
     }
-    const reading = isKana ? ch : (WORDS.find(w => !w.p && w.kanji === ch) || {}).kana
+    const reading = dict ? dict.word.kana : isKana ? ch : (WORDS.find(w => !w.p && w.kanji === ch) || {}).kana
       || (item.kun ? item.kun.split("・")[0].replace(/[()]/g, "") : item.on.split("・")[0]);
     show("Schreiben üben", `
       <div class="progress"><i style="width:${Math.round(100 * doneN / total)}%"></i></div>
-      <div class="stage-label"><span>${{ trace: "Nachzeichnen", help: "Mit Hilfe", free: "Aus dem Kopf" }[mode]}</span><span>${counter}</span></div>
+      <div class="stage-label"><span>${dict ? "Diktat" : { trace: "Nachzeichnen", help: "Mit Hilfe", free: "Aus dem Kopf" }[mode]}</span><span>${counter}</span></div>
       <div class="card">
         <div class="prompt" style="min-height:0;padding:4px 0 10px">${prompt}</div>
         <div class="draw-wrap scroll"><i class="knob tl"></i><i class="knob tr"></i><i class="knob bl"></i><i class="knob br"></i>
@@ -1337,6 +1412,7 @@
       </div>`, { back: onExit });
     const pad = $("#pad"), guide = $("#guide"), hintL = $("#hint"), doneL = $("#done"), live = $("#live"), status = $("#status");
     $("#w-say").onclick = () => say(reading);
+    if (dict) { $("#d-say").onclick = () => say(reading); if (dict.pos === 0) setTimeout(() => say(reading), 300); }
     let strokes = null, idx = 0, errors = 0, strokeErr = 0, finished = false, animating = false;
     const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
     const setStatus = (t, cls = "") => { status.textContent = t; status.className = "center small " + cls; };
@@ -1376,8 +1452,17 @@
       const perfect = errors === 0;
       const p = W.prog[ch] || { ok: 0, fail: 0 };
       if (perfect) p.ok++; else p.fail++;
-      p.last = Date.now(); W.prog[ch] = p; save(); logCard();
+      p.last = Date.now(); W.prog[ch] = p; save();
+      if (dict && !dict.last) {   // Diktat: nächstes Zeichen des Wortes, ohne „Weiter“ tippen zu müssen
+        setStatus(perfect ? "✓ Richtig!" : `✓ Richtig – ${errors} Fehler`, perfect ? "ok-text" : "");
+        setTimeout(() => onDone(perfect), 650); return;
+      }
+      logCard();
       setStatus(perfect ? "✓ Perfekt – ohne Fehler!" : `✓ Fertig – ${errors} Fehler`, perfect ? "ok-text" : "");
+      if (dict) {
+        $(".dict-word").innerHTML = dict.chars.map(c => `<b>${esc(c)}</b>`).join("");
+        $(".dict-word").insertAdjacentHTML("afterend", `<div class="sub">${esc(dict.word.de)}</div>`);
+      }
       say(reading);
       $("#area").innerHTML = `<button class="btn primary" id="wnext">Weiter</button>`;
       $("#wnext").onclick = () => onDone(perfect);
@@ -1424,7 +1509,7 @@
     pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
 
     $("#w-reset").onclick = () => { if (!strokes || animating) return; idx = 0; finished = false; $("#area").innerHTML = ""; setStatus(`Strich 1 von ${strokes.length}`); drawLayers(); };
-    $("#w-anim").onclick = animateAll;
+    $("#w-anim").onclick = () => { if (dict && strokes && !finished && !animating) errors++; animateAll(); };
     $("#w-hint").onclick = () => { if (strokes && !finished) { errors++; showHint(); setStatus("Hinweis angezeigt (zählt als Fehler)"); } };
 
     loadStrokes(ch).then(s => {
@@ -2174,7 +2259,8 @@
   const famDein = (id, de) => FAM_G[id] === "f" ? `deiner ${famAdj(de, "en")}` : FAM_G[id] === "p" ? `deinem Mann / deiner Frau` : `deinem ${famAdj(de, "en")}`;
   const famAkk = (id, de) => FAM_G[id] === "f" ? `deine ${famAdj(de, "e")}` : FAM_G[id] === "p" ? `deinen Mann / deine Frau` : `deinen ${famAdj(de, "en")}`;
   const famIhr = (id, de) => FAM_G[id] === "f" ? `ihrer ${famAdj(de, "en")}` : FAM_G[id] === "p" ? `ihrem Mann` : `ihrem ${famAdj(de, "en")}`;
-  const famSay = s => s.split(" / ")[0].replace(/\s*\(.*\)/, "");
+  // „おっと / つま“ → beide vorlesen, mit kurzer Pause dazwischen
+  const famSay = s => s.replace(/\s*\(.*?\)/g, "").split(" / ").join("、 ");
   function familyView(mode, sel) {
     mode = mode || "mine";
     current = { rerender: () => familyView(mode, sel) };
@@ -2642,12 +2728,14 @@
   }
   // Origami-Kranich für die Auswertung: fly = fliegt hoch, hop = hüpft fröhlich, fold = faltet sich wieder zum Papier
   const craneStage = mood => `<div class="crane-stage ${mood}"><svg viewBox="0 0 200 172" aria-hidden="true">
-      <g class="cr-paper"><path class="cr-b" d="M100 92 L136 128 L100 164 L64 128 Z"/><path class="cr-crease" d="M100 92V164M64 128H136M82 110L118 146M118 110L82 146"/></g>
-      <g class="cr-move"><g class="cr-hover"><g transform="translate(0 44)">
-        <g class="cr-wing far"><path class="cr-d" d="M92 92 L112 92 L70 20 Z"/></g>
-        <path class="cr-b" d="M82 95 L96 92 L44 40 Z M112 92 L126 96 L172 46 Z M76 96 L100 110 L126 96 L100 86 Z"/>
-        <path class="cr-a" d="M44 40 L30 52 L50 46 Z"/><path class="cr-d" d="M76 96 L100 110 L100 99 Z"/>
-        <g class="cr-wing"><path class="cr-b" d="M88 94 L116 92 L140 14 Z"/><path class="cr-line" d="M103 93 L140 14"/></g>
+      <g class="cr-paper"><path class="cr-d" d="M100 92 L136 128 L100 164 L64 128 Z"/><path class="cr-crease" d="M100 92V164M64 128H136M82 110L118 146M118 110L82 146"/></g>
+      <g class="cr-move"><g class="cr-hover"><g class="cr-big" transform="translate(33 69) scale(.18)">
+        <polygon class="cr-d" points="690,92 470,320 532,338"/>
+        <g class="cr-wing far"><polygon class="cr-b" points="448,44 360,228 456,298 478,246"/><polygon class="cr-d" points="438,44 250,186 246,218 278,296 354,230"/></g>
+        <polygon class="cr-b" points="360,232 272,372 466,322"/>
+        <g class="cr-wing near"><polygon class="cr-d" points="526,336 270,380 308,414 650,480"/></g>
+        <polygon class="cr-a" points="470,456 360,436 360,466 448,492"/><polygon class="cr-a" points="348,426 268,392 252,514 348,460"/>
+        <polygon class="cr-d" points="280,328 190,124 152,100 240,498 268,380"/><polygon class="cr-b" points="140,146 228,482 204,490"/><polygon class="cr-a" points="166,112 118,84 36,180"/>
       </g></g></g>
       ${mood === "fly" ? [[40, 30], [160, 20], [24, 80], [176, 70], [70, 8]].map(([x, y], i) => `<ellipse class="petal ${i % 2 ? "cr-b" : "cr-d"}" cx="${x}" cy="${y}" rx="4" ry="2.6"/>`).join("") : ""}
     </svg></div>`;

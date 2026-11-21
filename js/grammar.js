@@ -101,6 +101,29 @@ window.GRAMMAR = [
       { q: "コーヒーを ＿ ください。", o: ["ふたつ", "ふたり", "にじ"], de: "Zwei Kaffee, bitte." }],
   },
   {
+    id: "teinei", l: 6, title: "お〜・ご〜・どちら", sub: "Höfliche Wörter – schöner sprechen",
+    expl: `<p>Vor viele Nomen setzt man <b>お</b> (meist bei japanischen Wörtern) oder <b>ご</b> (meist bei Wörtern aus dem Chinesischen). Das Wort klingt dann höflich und freundlich: <b>はし → おはし</b> (Stäbchen), <b>みず → おみず</b> (Wasser), <b>かぞく → ごかぞく</b> (Ihre Familie).</p>
+      <p>Geht es um die <b>andere Person</b>, gehört お / ご dazu: <b>おなまえは？</b> (Ihr Name?), <b>おしごとは？</b> (Ihr Beruf?), <b>おくには？</b> (Ihr Land?). Für sich selbst sagt man es <b>nicht</b>: わたしの なまえは … Ausnahmen sind Wörter, die alle immer mit お / ご sagen: <b>おちゃ, おかね, ごはん</b>.</p>
+      <p>Manche Wörter haben eine eigene höfliche Form:</p>
+      <table class="gram-table"><tr><th>normal</th><th>höflich</th><th></th></tr>
+        <tr><td>どこ</td><td><b>どちら</b></td><td>wo / woher</td></tr>
+        <tr><td>だれ</td><td><b>どなた</b></td><td>wer</td></tr>
+        <tr><td>ここ・そこ・あそこ</td><td><b>こちら・そちら・あちら</b></td><td>hier · da · dort</td></tr>
+        <tr><td>なんさい</td><td><b>おいくつ</b></td><td>wie alt</td></tr>
+        <tr><td>ひと</td><td><b>かた</b></td><td>Person</td></tr>
+        <tr><td>いいですか</td><td><b>よろしいですか</b></td><td>ist es recht?</td></tr></table>`,
+    ex: [["おなまえは なんですか。", "お名前は何ですか。", "Wie heissen Sie?"],
+      ["おくには どちらですか。", "お国はどちらですか。", "Woher kommen Sie?"],
+      ["すみません、おはしを ください。", "すみません、お箸をください。", "Entschuldigung, Stäbchen bitte."],
+      ["あの かたは どなたですか。", "あの方はどなたですか。", "Wer ist die Person dort?"]],
+    quiz: [{ q: "＿なまえは なんですか。", o: ["お", "ご", "の"], de: "Wie ist Ihr Name?" },
+      { q: "＿かぞくは なんにんですか。", o: ["ご", "お", "と"], de: "Wie viele Personen hat Ihre Familie?" },
+      { q: "トイレは ＿ですか。（höflich）", o: ["どちら", "どれ", "だれ"], de: "Wo ist die Toilette?" },
+      { q: "あの かたは ＿ですか。（höflich）", o: ["どなた", "どこ", "なに"], de: "Wer ist die Person dort?" },
+      { q: "しつれいですが、＿ですか。（Alter）", o: ["おいくつ", "いくら", "なんじ"], de: "Entschuldigung, wie alt sind Sie?" },
+      { q: "すみません、＿を ください。", o: ["おはし", "ごはし", "はしお"], de: "Entschuldigung, Stäbchen bitte." }],
+  },
+  {
     id: "aru-iru", l: 7, title: "あります・います", sub: "Es gibt … / … ist da",
     expl: `<p>Für Dinge und Pflanzen: <b>あります</b>. Für Menschen und Tiere (alles, was sich selbst bewegt): <b>います</b>.</p>
       <p>Ort + <b>に</b> + Ding + <b>が</b> あります: へやに ベッドが あります = Im Zimmer gibt es ein Bett. Gibt es nicht: テレビ<b>は</b> ありません. Wie viele? <b>いくつ ありますか</b> → ふたつ あります (Zahl ohne Partikel vor dem Verb).</p>

@@ -1,9 +1,19 @@
-# Übergabe – Stand 20.11.2026
+# Übergabe – Stand 21.11.2026
 
-Online-Version **v45** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
+Online-Version **v46** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
 Git ist auf diesem Computer installiert (`C:\Program Files\Git\cmd\git.exe`), Anmeldung bei GitHub läuft über den Browser. Hochladen am besten im Terminal-Tab des Benutzers (`git push`), weil die Anmeldung dort ein Fenster öffnen kann.
 
 Konzept, Technik und Konventionen stehen in `CLAUDE.md`.
+
+## Neu in v46 (21.11.2026, online)
+
+- **Lern-Serie** ganz oben auf der Startseite (`streakHero`): Wolken mit Kranich über den Tagen 月–日 (Mo–So) mit Datum, darunter „れんぞく Lern-Serie“ und „X Tage · Rekord Y“. Der Kranich springt nach dem Lernen auf die Wolke von heute. Trittsteine entfernt.
+- **Kranich** (`#i-crane`) neu: flach ohne Kontur (rosé/rot/navy), Form nach Vorlage gespiegelt. Viele Varianten wurden verworfen – so lassen.
+- **Schreiben: Diktat** – Wort wird vorgelesen, man schreibt es Zeichen für Zeichen (wie „Aus dem Kopf“). Nur Wörter aus aktiven Lektionen, deren Zeichen in den gewählten Gruppen sind (゛゜, kleine Kana, ー erlaubt).
+- **Aussprechen**: Hinweis bei kurzen Wörtern zeigt nur noch „＿＿ です“ (verriet vorher die Lösung). はい/いいえ/ええ/うん mit Ersatz-Erkennungen (`SPEECH_ALIAS`) – auf dem Pixel noch nicht getestet.
+- **Familie**: Ehemann / Ehefrau liest beide Wörter vor.
+- **Grammatik**: neues Thema „お〜・ご〜・どちら“ (höfliche Wörter, L6) mit Tabelle (`.gram-table`).
+- Reise-Spickzettel-Kachel hellrosa wie Lektionen.
 
 ## Neu in v45 (20.11.2026, online)
 
