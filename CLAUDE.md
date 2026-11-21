@@ -149,6 +149,7 @@ Es braucht keine Installation, keine Abhängigkeiten, keine Umgebungsvariablen u
   3. 12 Kacheln: Wortliste | Grammatik, Gespräche | Bücher, Zählwörter | Kalender, Familie | Haus, Kanji | Schreiben, Spiele | Test
   4. breite Kachel Reise-Spickzettel
 - Die Einstellungen sind ein blauer Knopf in der Kopfzeile (keine Kachel).
+- Keine Emojis in Knöpfen oder auf Ergebnis-Seiten: `IC(id)` / `SPK` (Lautsprecher) / `MIC`; `<div class="big-emoji">🏆</div>` wird in `show()` per `emoIcons` automatisch durch ein Symbol ersetzt (`EMO_IC`).
 - Hinweise immer mit `tipBox(html)` (weisser Kasten, roter Streifen, Glühbirne `#i-bulb`), nicht als kleine graue Schrift.
 - Hintergrund-Animation nur auf der Startseite (`body.on-home`). Sie ist abschaltbar (`settings.decoAnim`) und respektiert `prefers-reduced-motion`.
 - Dunkelmodus: Wie Handy / Hell / Dunkel.

@@ -1014,3 +1014,16 @@ h1, h2, .tile b, .btn, .stat b { font-family: var(--sans); }
 .crane-stage .cr-wing.near { transform-origin: 15% 30%; }
 /* Kranich flach ohne Kontur (wie die anderen Bilder) */
 .crane-stage .cr-crease { stroke: var(--c); stroke-dasharray: none; stroke-width: 1.5; }
+/* Lern-Serie: Kranich gespiegelt, damit er nach rechts (zum nächsten Tag) schaut. Auf der Test-Kachel bleibt er wie er ist. */
+.sh-crane use { transform-box: view-box; transform-origin: center; transform: scaleX(-1); }
+.sh-crane { margin-left: -36px; }
+
+/* Eigene Symbole statt Emojis */
+.ic { width: 1.25em; height: 1.25em; vertical-align: -0.28em; display: inline-block; flex: none; }
+.speak-btn .ic, .btn .ic { margin: 0 1px; }
+.mic .mic-ic { width: 46px; height: 46px; color: #fff; --mic-l: var(--accent); display: block; margin: auto; }
+.big-emoji .big-ic { width: 76px; height: 76px; display: block; margin: 0 auto; }
+.dict-say { --spk-a: #fff; --spk-b: #fff; }
+.dict-say .ic { width: 34px; height: 34px; vertical-align: middle; }
+.de-tag { display: inline-block; font: 700 10px var(--sans); letter-spacing: .5px; background: var(--a); color: var(--c); border-radius: 4px; padding: 2px 4px; vertical-align: 1px; }
+.spk .ic { color: inherit; }

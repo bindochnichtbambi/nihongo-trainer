@@ -134,7 +134,7 @@
     // Einstellungen oben: auf der Startseite mit Text, sonst nur Fächer; auf der Einstellungsseite selbst ausgeblendet
     $set.hidden = title === "Einstellungen";
     $set.classList.toggle("short", !!opts.back);
-    $app.innerHTML = html;
+    $app.innerHTML = emoIcons(html);
     window.scrollTo(0, 0);
     syncHistory();
   }
@@ -263,6 +263,13 @@
 
   // ---------- Startseite ----------
   // gut sichtbarer Hinweis-Kasten
+  // eigene Symbole statt Emojis (Stil wie die Kacheln)
+  const IC = (id, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const SPK = IC("i-speaker"), MIC = IC("i-mic", "mic-ic");
+  const EMO_IC = { "🏆": "i-trophy", "🎉": "i-hanabi", "👍": "i-hanabi", "💪": "i-daruma", "✍️": "i-brush", "📅": "s-calendar", "📖": "s-books",
+    "🎧": "i-speaker", "🌸": "i-sakura", "🍣": "s-sushi", "🧩": "s-bubble", "🀄": "i-kanji" };
+  // grosses Bild auf Ergebnis-Seiten: <div class="big-emoji">🏆</div> → gezeichnetes Symbol
+  const emoIcons = html => html.replace(/<div class="big-emoji">([^<]*)<\/div>/g, (m, e) => `<div class="big-emoji">${IC(EMO_IC[e.trim()] || "i-daruma", "big-ic")}</div>`);
   const tipBox = html => `<div class="tip-box"><svg class="tip-ic"><use href="#i-bulb"/></svg><div><b class="tip-h">Tipp</b><br>${html}</div></div>`;
   // breite, halb so hohe Kachel (Lektionen, Einstellungen)
   const wideTile = (id, ic, emo, t, sub, cls = "beige") => `<button class="tile wide ${cls}" id="${id}">
@@ -318,7 +325,7 @@
           <div class="stat"><b>${learning}</b><span>in Arbeit</span></div>
           <div class="stat"><b>${learned}</b><span>gelernt</span></div>
         </div>
-        <div class="row home-btns"><button class="btn primary" id="go">${due + learning + fresh ? "Vokabeln lernen" : "Alles erledigt 🎉"}</button>
+        <div class="row home-btns"><button class="btn primary" id="go">${due + learning + fresh ? "Vokabeln lernen" : "Alles erledigt ✓"}</button>
         <button class="btn" id="practice">Gelernte üben</button></div>
         <p class="small muted center" style="margin:8px 0 0">${fresh} neue Wörter verfügbar · heute ${todayCount} Karten</p>
       </div>
@@ -495,7 +502,7 @@
     if (task.mode === 0) {
       show(title, cardShell(task, `
         <div class="prompt">${jp(w)}<div class="de">${esc(w.de)}</div></div>
-        <div class="center"><button class="speak-btn" id="say">🔊 Anhören</button></div>
+        <div class="center"><button class="speak-btn" id="say">${SPK} Anhören</button></div>
         ${formsHTML(w)}
         <button class="btn primary" id="next">Weiter</button>`), { back: backHome });
       $("#say").onclick = () => say(w.kana);
@@ -530,7 +537,7 @@
       function reveal() {
         clearTimeout(t);
         $("#area").innerHTML = `<div class="prompt" style="min-height:0;padding:8px">${jp(w)}</div>
-          <div class="center"><button class="speak-btn" id="say">🔊 Anhören</button></div>
+          <div class="center"><button class="speak-btn" id="say">${SPK} Anhören</button></div>
           <div class="row"><button class="btn bad" id="no">Nicht gewusst</button><button class="btn good" id="yes">Gewusst</button></div>`;
         say(w.kana);
         $("#say").onclick = () => say(w.kana);
@@ -553,7 +560,7 @@
         <div class="prompt"><div class="de">${esc(w.de)}</div><div class="sub">Tippe aufs Mikrofon und sprich auf Japanisch</div></div>
         ${short ? tipBox(`Kurzes Wort: Sag es am besten in einem kleinen Satz, zum Beispiel „<span class="jp">${gap} ${esc(scriptText("です", "", true))}</span>“ oder „<span class="jp">${esc(scriptText("これは", "", true))} ${gap} ${esc(scriptText("です", "", true))}</span>“. Das wird viel besser erkannt.`)
           : reply ? tipBox(`Kurzes Wort: Sprich es deutlich und nicht zu schnell. Du kannst es auch zweimal sagen.`) : ""}
-        <button class="mic" id="mic" aria-label="Sprechen">🎤</button>
+        <button class="mic" id="mic" aria-label="Sprechen">${MIC}</button>
         <div id="area"></div>
         <button class="btn" id="skip">Überspringen / Aufdecken</button>`), { back: backHome });
       let rec = null;
@@ -583,7 +590,7 @@
         $("#area").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "✓ Richtig ausgesprochen!" : (heard ? "✗ Nicht ganz." : "Lösung:")}
           ${heard ? `<div class="small">Verstanden: <span class="jp">${esc(heard)}</span></div>` : ""}
           <div>Richtig: ${jp(w)}</div></div>
-          <div class="center" style="margin-top:8px"><button class="speak-btn" id="say">🔊 Anhören</button></div>
+          <div class="center" style="margin-top:8px"><button class="speak-btn" id="say">${SPK} Anhören</button></div>
           ${ok ? `<button class="btn good" id="next">Weiter</button>` : `<div class="row"><button class="btn" id="retry">Nochmal</button><button class="btn" id="override">War doch richtig</button></div><button class="btn primary" id="next">Weiter</button>`}`;
         say(w.kana);
         $("#say").onclick = () => say(w.kana);
@@ -679,7 +686,7 @@
   }
   function calInfoHTML(info) {
     return `<div class="cal-info-t">${esc(info.title)}</div>` + info.items.map((e, i) => `<div class="cal-line">
-      <div class="cal-w">${jp(e)}<small>${esc(e.de)}</small></div><button class="speak-btn" data-say="${i}">🔊</button></div>`).join("")
+      <div class="cal-w">${jp(e)}<small>${esc(e.de)}</small></div><button class="speak-btn" data-say="${i}">${SPK}</button></div>`).join("")
       + (info.note ? `<p class="small muted" style="margin:8px 0 0">${esc(info.note)}</p>` : "");
   }
   function calGridHTML(start, weeks, month) {
@@ -844,7 +851,7 @@
   function calQuizFeedback(ok) {
     const q = CQ.q; CQ.done = true; if (ok) CQ.right++;
     say(q.e.kana);
-    $("#after").innerHTML = `<div class="cal-line" style="margin-top:12px"><div class="cal-w"><b>${ok ? "✓ Richtig" : "✗ Leider falsch"}</b> ${jp(q.e)}<small>${esc(q.e.de)}</small></div><button class="speak-btn" id="sayq">🔊</button></div>
+    $("#after").innerHTML = `<div class="cal-line" style="margin-top:12px"><div class="cal-w"><b>${ok ? "✓ Richtig" : "✗ Leider falsch"}</b> ${jp(q.e)}<small>${esc(q.e.de)}</small></div><button class="speak-btn" id="sayq">${SPK}</button></div>
       <button class="btn ${ok ? "good" : "primary"}" id="next">Weiter</button>`;
     $("#sayq").onclick = () => say(q.e.kana);
     $("#next").onclick = () => { CQ.n++; calQuizNext(); };
@@ -874,7 +881,7 @@
       $("#lst").innerHTML = res.slice(0, 300).map(w => {
         const p = prog(w);
         const badge = !p ? `<span class="badge">neu</span>` : p.s >= 5 ? `<span class="badge done">Box ${p.b}</span>` : `<span class="badge learning">Stufe ${p.s + 1}</span>`;
-        return `<div class="list-item" data-id="${esc(w.id)}"><div class="main">${jp(w)}<div class="de">${esc(w.de)}</div></div>${badge}<button class="speak-btn" data-say="${esc(w.kana)}">🔊</button>${w.custom ? `<button class="speak-btn" data-edit="${esc(w.id)}">✎</button>` : ""}</div>`;
+        return `<div class="list-item" data-id="${esc(w.id)}"><div class="main">${jp(w)}<div class="de">${esc(w.de)}</div></div>${badge}<button class="speak-btn" data-say="${esc(w.kana)}">${SPK}</button>${w.custom ? `<button class="speak-btn" data-edit="${esc(w.id)}">${IC("i-brush")}</button>` : ""}</div>`;
       }).join("") || `<p class="muted center">Nichts gefunden.</p>`;
       if (res.length > 300) $("#lst").insertAdjacentHTML("beforeend", `<p class="small muted center">… und ${res.length - 300} weitere</p>`);
       $("#lst").querySelectorAll("[data-say]").forEach(b => b.onclick = () => say(b.dataset.say));
@@ -952,7 +959,7 @@
         const first = r[1].split(" / ")[0];
         const reading = r[1].split(" / ").map(x => readingText(x)).join(" / ");
         const pics = r[2] && c.icon ? `<span class="row-pics">${Array(r[2]).fill(`<svg><use href="#${c.icon}"/></svg>`).join("")}</span>` : "";
-        return `<tr class="say-row" data-say="${esc(first)}"><td><b>${esc(r[0])}</b>${pics}</td><td>${esc(reading)}</td><td class="spk">🔊</td></tr>`;
+        return `<tr class="say-row" data-say="${esc(first)}"><td><b>${esc(r[0])}</b>${pics}</td><td>${esc(reading)}</td><td class="spk">${SPK}</td></tr>`;
       }).join("");
       return `<h2>${q.icon ? `<svg class="h-ic"><use href="#${q.icon}"/></svg>` : ""}${c.label} – ${esc(c.title)}</h2>
         <div class="card"><p class="small muted" style="margin-top:0">${esc(q.info)}</p><table class="tbl list-tbl">${rows}</table>
@@ -994,7 +1001,7 @@
       let body = "";
       if (mode === "mc") body = `<div class="options">${opts.map((o, i) => `<button class="option jp" data-i="${i}">${esc(readingText(o))}</button>`).join("")}</div>`;
       else if (mode === "type") body = `<form id="f"><input class="answer-input" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${DB.settings.script === "romaji" ? "z. B. sanbon" : "例：さんぼん"}"><button class="btn primary">Prüfen</button></form>`;
-      else body = `<button class="mic" id="mic">🎤</button><button class="btn" id="skip">Aufdecken</button>`;
+      else body = `<button class="mic" id="mic">${MIC}</button><button class="btn" id="skip">Aufdecken</button>`;
       show("Zählwörter", head + `<div class="card"><div class="prompt">${q.prompt}<div class="sub">${esc(q.sub)}</div></div>${body}<div id="area"></div></div>`, { back: countersView });
       const finish = (ok, heard) => {
         if (ok) R.right++;
@@ -1002,7 +1009,7 @@
         $("#area").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "✓ Richtig!" : "✗ Richtig wäre:"} <div class="jp">${esc(all)}</div>
           ${heard ? `<div class="small">Verstanden: ${esc(heard)}</div>` : ""}</div>
           ${q.note ? `<p class="center" style="margin:8px 0 0"><b>${esc(q.note)}</b></p>` : ""}<p class="small muted">${esc(q.info)}</p>
-          <div class="center"><button class="speak-btn" id="say">🔊 Anhören</button></div>
+          <div class="center"><button class="speak-btn" id="say">${SPK} Anhören</button></div>
           <button class="btn primary" id="next">Weiter</button>`;
         say(q.answers[0]);
         $("#say").onclick = () => say(q.answers[0]);
@@ -1099,7 +1106,7 @@
         <label class="switch-row"><span>Stufe „Schreiben“</span><input type="checkbox" data-bool="write" ${s.write ? "checked" : ""}></label>
         <label class="switch-row"><span>Sätze & Ausdrücke mitlernen</span><input type="checkbox" data-bool="phrases" ${s.phrases ? "checked" : ""}></label>
         <label class="field" style="margin-top:10px"><span>Sprechtempo der Vorlesestimme</span>${seg("ttsRate", [[0.6, "langsam"], [0.85, "normal"], [1, "schnell"]])}</label>
-        <button class="btn" id="testv">🔊 Stimme testen</button>
+        <button class="btn" id="testv">${SPK} Stimme testen</button>
       </div>
       <h2>Sicherung</h2>
       <div class="card">
@@ -1258,7 +1265,7 @@
           <button data-m="free" class="${W.mode === "free" ? "on" : ""}">Aus dem Kopf</button>
         </div></div>
         <div class="opt-btns"><button class="btn primary" id="wstart">Üben (10)</button><button class="btn" id="wgrid"><svg class="btn-ic"><use href="#i-scroll"/></svg>Liste</button></div>
-        <button class="btn dict-btn" id="wdict">🔊 Diktat: Wort hören und schreiben</button>
+        <button class="btn dict-btn" id="wdict">${SPK} Diktat: Wort hören und schreiben</button>
       </div>
       <h2>Was willst du üben?</h2>
       ${sets}
@@ -1373,7 +1380,7 @@
     let prompt;
     if (dict) {
       // Diktat: nur hören – fertige Zeichen werden gezeigt, die übrigen als leere Kästchen
-      prompt = `<button class="dict-say" id="d-say" aria-label="Wort anhören">🔊</button>
+      prompt = `<button class="dict-say" id="d-say" aria-label="Wort anhören">${SPK}</button>
         <div class="sub">Hör zu und schreib das Wort – Zeichen ${dict.pos + 1} von ${dict.chars.length}</div>
         <div class="dict-word jp">${dict.chars.map((c, i) => i < dict.pos ? `<b>${esc(c)}</b>` : `<i class="${i === dict.pos ? "cur" : ""}"></i>`).join("")}</div>
         <div class="sub small">${Kana.hasKanji(dict.word.target) ? `Bedeutung: ${esc(dict.word.de)}` : "&nbsp;"}</div>`;
@@ -1405,8 +1412,8 @@
         <div class="tool-row">
           <button class="speak-btn" id="w-reset">↺ Neu</button>
           <button class="speak-btn" id="w-anim">▶ Reihenfolge</button>
-          <button class="speak-btn" id="w-hint">💡 Hinweis</button>
-          <button class="speak-btn" id="w-say">🔊</button>
+          <button class="speak-btn" id="w-hint">${IC("i-bulb")} Hinweis</button>
+          <button class="speak-btn" id="w-say">${SPK}</button>
         </div>
         <div id="area"></div>
       </div>`, { back: onExit });
@@ -1641,7 +1648,7 @@
     show("Füllwörter", `${tipBox(`Japaner zeigen beim Zuhören oft mit kleinen Wörtern, dass sie dabei sind (<span class="jp">あいづち</span>). Und beim Überlegen füllen sie Pausen mit <span class="jp">えっと</span> oder <span class="jp">あのう</span>. Das klingt sofort natürlicher!<br>Antippen = anhören.`)}
       <button class="btn primary" id="fq">Üben: Was passt?</button>
       ${F.map((f, i) => `<div class="card fill-card">
-        <button class="fill-word jp" data-fw="${i}">${esc(scriptText(f[0], f[1]))} <span class="spk">🔊</span></button>
+        <button class="fill-word jp" data-fw="${i}">${esc(scriptText(f[0], f[1]))} <span class="spk">${SPK}</span></button>
         <div class="fill-de"><b>${esc(f[2])}</b></div>
         <div class="small muted">${esc(f[3])}</div>
         <button class="fill-ex" data-fe="${i}"><span class="jp">${esc(scriptText(f[4], "", true))}</span><br><span class="small muted">${esc(f[5])}</span></button>
@@ -1690,7 +1697,7 @@
         <div class="avatar" title="${esc(d.roles[l.who][0])}">${avHTML(d.roles[l.who][1])}</div>
         <div class="bubble"><div class="who">${roleName(d, l.who)}</div><div class="line jp">${inner}</div>
         <div class="de-line" ${showDe ? "" : "hidden"}>${esc(l.de)}</div>
-        <button class="mini" data-say="${i}" aria-label="Vorlesen">🔊</button></div></div>`;
+        <button class="mini" data-say="${i}" aria-label="Vorlesen">${SPK}</button></div></div>`;
     const deToggle = `<label class="de-toggle"><input type="checkbox" id="detog" ${showDe ? "checked" : ""}> Übersetzung zeigen</label>`;
 
     if (mode === "listen") {
@@ -1789,7 +1796,7 @@
     const q = st.qs[st.i], speak = () => say(lineSay(q.l.toks), roleVoice(d, q.l.who));
     show(d.title, `<div class="progress"><i style="width:${Math.round(100 * st.i / st.qs.length)}%"></i></div>
       <div class="stage-label"><span>Hören · Was sagt ${esc(scriptText(d.roles[q.l.who][0], ""))}?</span><span>${st.i + 1}/${st.qs.length}</span></div>
-      <div class="card"><button class="t-ear" id="lsay"><span class="avatar big">${avHTML(d.roles[q.l.who][1])}</span><span>🔊 Nochmal anhören</span></button>
+      <div class="card"><button class="t-ear" id="lsay"><span class="avatar big">${avHTML(d.roles[q.l.who][1])}</span><span>${SPK} Nochmal anhören</span></button>
         <div class="options">${q.opts.map((o, i) => `<button class="option" data-o="${i}">${esc(o.v)}</button>`).join("")}</div><div id="area"></div></div>`, { back: () => dialogView(d, "listen") });
     $("#lsay").onclick = speak; speak();
     $app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
@@ -1812,7 +1819,7 @@
         <div class="avatar">${avHTML(d.roles[cur.who][1])}</div>
         <div class="bubble"><div class="who">Du</div><div class="de-prompt">${esc(cur.de)}</div>
         <div class="line jp" id="myline" ${st.reveal ? "" : "hidden"}>${lineHTML(cur.toks)}</div>
-        <button class="mini" id="peek">${st.reveal ? "" : "👁 Japanisch zeigen"}</button></div></div>`;
+        <button class="mini" id="peek">${st.reveal ? "" : IC("i-eye") + " Japanisch zeigen"}</button></div></div>`;
     }
     show(d.title, `${tabs}<div class="dlg-head">${deToggle}<span class="small muted">${Math.min(st.i, lines.length)}/${lines.length}</span></div>
       <div class="chat">${shown.map((l, i) => bubble(l, i, lineHTML(l.toks))).join("")}${curHTML}</div>
@@ -1823,7 +1830,7 @@
     if (done) {
       const pct = st.mine ? Math.round(100 * st.ok / st.mine) : 100;
       saveDlg(d.id, "role", pct);
-      area.innerHTML = `<div class="card center"><div class="big-emoji">${pct >= 80 ? "🎉" : "💪"}</div><h2>${st.ok} von ${st.mine} Sätzen gut gesprochen</h2>
+      area.innerHTML = `<div class="card center"><div class="big-emoji">${IC(pct >= 80 ? "i-hanabi" : "i-daruma", "big-ic")}</div><h2>${st.ok} von ${st.mine} Sätzen gut gesprochen</h2>
         <div class="row"><button class="btn" id="rp-again">Andere Rolle</button><button class="btn primary" id="rp-back">Fertig</button></div></div>`;
       $("#rp-again").onclick = () => dialogView(d, "role", { me: st.me === "A" ? "B" : "A", i: 0, ok: 0, mine: 0 });
       $("#rp-back").onclick = dialogList; scrollEnd(); return;
@@ -1847,14 +1854,14 @@
       st.mine++; if (ok) st.ok++;
       $("#myline").hidden = false; const p = $("#peek"); if (p) p.remove();
       area.innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "✓ Gut gesagt!" : "✗ Noch nicht ganz."}${heard ? `<div class="small">Verstanden: <span class="jp">${esc(heard)}</span></div>` : ""}</div>
-        <div class="row"><button class="btn" id="rp-hear">🔊 Anhören</button>${!ok && heard ? `<button class="btn" id="rp-override">War doch richtig</button>` : ""}</div>
+        <div class="row"><button class="btn" id="rp-hear">${SPK} Anhören</button>${!ok && heard ? `<button class="btn" id="rp-override">War doch richtig</button>` : ""}</div>
         <button class="btn primary" id="rp-next">Weiter</button>`;
       $("#rp-hear").onclick = () => say(lineSay(cur.toks), roleVoice(d, cur.who));
       const ov = $("#rp-override"); if (ov) ov.onclick = () => { st.ok++; nextLine(); };
       $("#rp-next").onclick = nextLine; scrollEnd();
     };
     if (SR) {
-      area.innerHTML = `<button class="mic" id="rp-mic">🎤</button><p class="center small muted" id="rp-msg">Tippe aufs Mikrofon und sprich deinen Satz</p>
+      area.innerHTML = `<button class="mic" id="rp-mic">${MIC}</button><p class="center small muted" id="rp-msg">Tippe aufs Mikrofon und sprich deinen Satz</p>
         <div class="row"><button class="btn" id="rp-skip">Überspringen</button></div>`;
       let rec = null; const mic = $("#rp-mic");
       mic.onclick = () => {
@@ -1930,7 +1937,7 @@
         ${sceneHTML((window.SCENES[s.id] || [])[p]) || `<div class="pic">${pg.pic}</div>`}
         <div class="story-text jp">${lines.map(l => `<p>${lineHTML(l)}</p>`).join("")}</div>
         <div class="de-line" ${DB.showDe ? "" : "hidden"}>${esc(pg.de)}</div>
-        <div class="tool-row"><button class="speak-btn" id="sp-read">🔊 Vorlesen</button><button class="speak-btn" id="sp-de">🇩🇪 Übersetzung</button></div>
+        <div class="tool-row"><button class="speak-btn" id="sp-read">${SPK} Vorlesen</button><button class="speak-btn" id="sp-de"><b class="de-tag">DE</b> Übersetzung</button></div>
       </div>
       <div class="dots">${s.pages.map((_, i) => `<i class="${i === p ? "on" : ""}"></i>`).join("")}</div>
       <div class="row"><button class="btn" id="sp-prev" ${p === 0 ? "disabled" : ""}>‹ Zurück</button>
@@ -1957,7 +1964,7 @@
       <div class="stage-label"><span>Textverständnis</span><span>${qi + 1}/${s.questions.length}</span></div>
       <div class="card"><div class="story-text jp">${lineHTML(parseLine(q.q))}</div>
       <div class="de-line" ${DB.showDe ? "" : "hidden"}>${esc(q.de)}</div>
-      <div class="tool-row" style="margin:6px 0 12px"><button class="speak-btn" id="sq-say">🔊</button><button class="speak-btn" id="sq-de">🇩🇪 Übersetzung</button></div>
+      <div class="tool-row" style="margin:6px 0 12px"><button class="speak-btn" id="sq-say">${SPK}</button><button class="speak-btn" id="sq-de"><b class="de-tag">DE</b> Übersetzung</button></div>
       <div class="options">${opts.map((o, i) => `<button class="option jp" data-o="${i}">${optText(o.a)}</button>`).join("")}</div><div id="area"></div></div>`, { back: storyList });
     $("#sq-say").onclick = () => say(lineSay(parseLine(q.q)));
     $("#sq-de").onclick = () => { DB.showDe = !DB.showDe; save(); $(".de-line").hidden = !DB.showDe; };
@@ -2015,7 +2022,7 @@
     const F = vForms(), ex = verbList().find(w => w.kana === "たべます") || { kana: "たべます", kanji: "食べます", de: "essen" };
     show("Verb-Formen", `
       <button class="btn primary" id="vq" style="margin-top:0">Üben: Welche Form?</button>
-      <div class="card"><table class="tbl fam-tbl verb-tbl">${F.map(f => { const v = vForm(ex, f); return `<tr data-say="${esc(v.kana)}"><td class="jp"><b>${vText(v)}</b> 🔊</td><td><b>${esc(f[1])}</b><br><span class="small muted">${esc(f[2])}</span></td></tr>`; }).join("")}</table></div>
+      <div class="card"><table class="tbl fam-tbl verb-tbl">${F.map(f => { const v = vForm(ex, f); return `<tr data-say="${esc(v.kana)}"><td class="jp"><b>${vText(v)}</b> ${SPK}</td><td><b>${esc(f[1])}</b><br><span class="small muted">${esc(f[2])}</span></td></tr>`; }).join("")}</table></div>
       ${tipBox(`Japanische Verben ändern sich nicht nach der Person: <span class="jp">${vText(vForm(ex, VFORMS[0]))}</span> heisst „ich esse“, „du isst“, „wir essen“ … Man tauscht nur die Endung <b>〜ます</b> aus.<br>
         Ob Gegenwart oder Zukunft, zeigt das Zeitwort: <span class="jp">${esc(scriptText("あした たべます", "明日食べます", true))}</span> = Ich esse morgen.${F.length < VFORMS.length ? `<br>Weitere Formen (Einladung, Wunsch) kommen dazu, sobald du die passende Lektion einschaltest.` : ""}`)}`, { back: grammarList });
     $app.querySelectorAll("[data-say]").forEach(r => r.onclick = () => say(r.dataset.say));
@@ -2082,7 +2089,7 @@
       <p class="small muted center" style="margin:6px 0 0">Geübt werden die ${known} Fragewörter bis Lektion ${maxL}.</p>
       ${[...Q].sort((a, b) => a[9] - b[9]).map(q => [q, Q.indexOf(q)]).map(([q, i]) => `<div class="card fill-card${q[9] > maxL ? " later" : ""}">
         <span class="gram-l q-l">L${q[9]}</span>
-        <button class="fill-word jp" data-qw="${i}">${esc(scriptText(q[0], q[1]))} <span class="spk">🔊</span></button>
+        <button class="fill-word jp" data-qw="${i}">${esc(scriptText(q[0], q[1]))} <span class="spk">${SPK}</span></button>
         <div class="fill-de"><b>${esc(q[2])}</b></div>
         <button class="fill-ex" data-qe="${i}"><span class="jp">${j(q[3], q[4])}</span><br><span class="small muted">${esc(q[5])}</span>
           <br><span class="jp small">→ ${j(q[6], q[7])}</span> <span class="small muted">${esc(q[8])}</span></button>
@@ -2144,7 +2151,7 @@
     const order = ["T", "Z", "O", "M", "X", "V"].filter(k => !(k in on) || on[k]);
     const kanaS = order.map(k => SB[k][0]).join(" ") + "。", kanjiS = order.map(k => SB[k][1] || SB[k][0].replace("|", "")).join("") + "。";
     const deS = `${on.T ? "Ich trinke" : "(Ich) trinke"}${on.Z ? " am Morgen" : ""}${on.M ? " mit einer Freundin" : ""}${on.O ? " zu Hause" : ""} Kaffee.`;
-    const ex = (kana, kanji, de) => `<button class="sb-ex" data-say="${esc(kanji || kana)}"><span class="jp">${j(kana, kanji)}</span> 🔊<small>${esc(de)}</small></button>`;
+    const ex = (kana, kanji, de) => `<button class="sb-ex" data-say="${esc(kanji || kana)}"><span class="jp">${j(kana, kanji)}</span> ${SPK}<small>${esc(de)}</small></button>`;
     show("Satzbau", `
       <div class="card">
         <h2 style="margin-top:0">1. Das Verb kommt ans Ende</h2>
@@ -2169,7 +2176,7 @@
         <p class="small muted" style="margin-top:0">Schalte Bausteine ein und aus. Die übliche Reihenfolge ist:<br>Thema → Wann → Wo → Mit wem → Was → Verb</p>
         <div class="chip-row">${[["T", "Thema (ich)"], ["Z", "Wann"], ["O", "Wo"], ["M", "Mit wem"]].map(([k, l]) => `<button class="chip ${on[k] ? "on" : ""}" data-sb="${k}">${l}</button>`).join("")}</div>
         ${row(order)}
-        <button class="sb-ex" id="sb-say"><span class="jp">${j(kanaS, kanjiS)}</span> 🔊<small>${esc(deS)}</small></button>
+        <button class="sb-ex" id="sb-say"><span class="jp">${j(kanaS, kanjiS)}</span> ${SPK}<small>${esc(deS)}</small></button>
         ${on.T ? "" : `<p class="small">Ohne <span class="jp">${j("わたしは", "私は")}</span> ist der Satz trotzdem richtig – wenn klar ist, wer gemeint ist, lässt man das Thema einfach weg. Das ist sogar sehr typisch!</p>`}
       </div>
       <div class="card">
@@ -2215,7 +2222,7 @@
       </div>
       <h2>Beispiele</h2>
       <div class="card">${g.ex.map((e, i) => `<div class="cal-line"><div class="cal-w"><span class="jp gram-ex">${esc(exText(e))}</span><small>${esc(e[2])}</small></div>
-        <button class="speak-btn" data-say="${i}">🔊</button></div>`).join("")}</div>
+        <button class="speak-btn" data-say="${i}">${SPK}</button></div>`).join("")}</div>
       <button class="btn primary" id="gq">Üben (4 Fragen)</button>`, { back: grammarList });
     $app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => say(g.ex[+b.dataset.say][0]));
     $("#gq").onclick = () => grammarQuiz(g, shuffle(g.quiz), 0, 0);
@@ -2293,8 +2300,8 @@
     const f = sel && F.find(x => x[0] === sel);
     const info = f && f[0] !== "me" ? `<div class="card fam-info">
         <h3 style="margin:0 0 6px">${esc(f[1])}</h3>
-        <button class="fam-row" data-say="${esc(famSay(f[3]))}"><span class="small muted">Wenn du anderen von ${esc(famDein(f[0], f[1]))} erzählst:</span><br><b class="jp">${esc(scriptText(f[3], f[4]))}</b> 🔊</button>
-        <button class="fam-row" data-say="${esc(famSay(f[5]))}"><span class="small muted">Die Familie von anderen (höflich):</span><br><b class="jp">${esc(scriptText(f[5], f[6]))}</b> 🔊</button>
+        <button class="fam-row" data-say="${esc(famSay(f[3]))}"><span class="small muted">Wenn du anderen von ${esc(famDein(f[0], f[1]))} erzählst:</span><br><b class="jp">${esc(scriptText(f[3], f[4]))}</b> ${SPK}</button>
+        <button class="fam-row" data-say="${esc(famSay(f[5]))}"><span class="small muted">Die Familie von anderen (höflich):</span><br><b class="jp">${esc(scriptText(f[5], f[6]))}</b> ${SPK}</button>
         <div class="fam-row"><span class="small muted">So rufst du ${esc(famAkk(f[0], f[1]))} selbst:</span><br><b class="jp">${esc(/^[぀-ヿ]/.test(f[7]) ? scriptText(f[7], "") : f[7])}</b></div>
       </div>` : f ? `<div class="card fam-info small">Das bist du! Von dir aus wird alles benannt.</div>` : "";
     show("Familie", `
@@ -2364,7 +2371,7 @@
     const el = document.createElement("div");
     el.className = "show-big";
     el.innerHTML = `<div class="sb-jp">${esc(it[1])}</div><div class="sb-kana">${esc(it[0])}</div><div class="sb-de">${esc(it[2])}</div>
-      <div class="sb-row"><button class="btn" id="sb-say">🔊 Vorlesen</button><button class="btn primary" id="sb-x">Schliessen</button></div>`;
+      <div class="sb-row"><button class="btn" id="sb-say">${SPK} Vorlesen</button><button class="btn primary" id="sb-x">Schliessen</button></div>`;
     document.body.appendChild(el);
     el.querySelector("#sb-say").onclick = e => { e.stopPropagation(); tripSay(it); };
     el.onclick = () => el.remove();
@@ -2423,9 +2430,9 @@
   function houseInfo(it) {
     if (!it) return tipBox("Tippe im Bild auf etwas – oder unten auf ein Wort.");
     return `<div class="card fam-info hs-info">
-      <button class="fam-row" data-say="${esc(it.k)}"><b class="jp">${esc(scriptText(it.k, it.j))}</b> 🔊<br><span class="muted">${esc(it.de)}</span></button>
+      <button class="fam-row" data-say="${esc(it.k)}"><b class="jp">${esc(scriptText(it.k, it.j))}</b> ${SPK}<br><span class="muted">${esc(it.de)}</span></button>
       ${it.note ? `<p class="small" style="margin:6px 2px">${esc(it.note)}</p>` : ""}
-      ${it.ex ? `<button class="fam-row" data-say="${esc(it.ex[0])}"><span class="jp">${esc(scriptText(it.ex[0], it.ex[1], true))}</span> 🔊<br><span class="small muted">${esc(it.ex[2])}</span></button>` : ""}
+      ${it.ex ? `<button class="fam-row" data-say="${esc(it.ex[0])}"><span class="jp">${esc(scriptText(it.ex[0], it.ex[1], true))}</span> ${SPK}<br><span class="small muted">${esc(it.ex[2])}</span></button>` : ""}
     </div>`;
   }
   function houseView(sc) {
@@ -2439,7 +2446,7 @@
       <div id="hs-info">${houseInfo()}</div>
       <div class="hs-chips">${H.items.map((it, i) => `<button class="hs-chip" data-c="${i}"><span class="jp">${j(it.k, it.j)}</span><small>${esc(it.de)}</small></button>`).join("")}</div>
       <h2>Wohnformen</h2>
-      <div class="card">${window.HOUSE_TYPES.map(t => `<button class="hs-type" data-say="${esc(t[0])}"><b class="jp">${j(t[0], t[1])}</b> <span class="spk">🔊</span> <span class="muted">· ${esc(t[2])}</span><br><span class="small">${esc(t[3])}</span></button>`).join("")}</div>
+      <div class="card">${window.HOUSE_TYPES.map(t => `<button class="hs-type" data-say="${esc(t[0])}"><b class="jp">${j(t[0], t[1])}</b> <span class="spk">${SPK}</span> <span class="muted">· ${esc(t[2])}</span><br><span class="small">${esc(t[3])}</span></button>`).join("")}</div>
       <h2>Stockwerke</h2>
       <div class="card"><div class="hs-floors">${window.HOUSE_FLOORS.map(f => `<button class="hs-floor${f[2] ? " irr" : ""}" data-say="${f[1]}"><b>${f[0]}階</b><span class="jp">${esc(scriptText(f[1], ""))}</span></button>`).join("")}</div>
         <p class="small" style="margin:10px 2px 0">Fragen: <span class="jp">${j("なんがいですか。", "何階ですか。")}</span> – Untergeschoss: <span class="jp">${j("ちか いっかい", "地下1階")}</span>. <span class="hs-irr-key">Rot</span> = besondere Lesung.</p></div>
@@ -2678,7 +2685,7 @@
     show("Test", `<div class="progress"><i style="width:${Math.round(100 * T.i / T.qs.length)}%"></i></div>
       <div class="stage-label"><span>${esc(TEST_CAT[q.cat])} · ${esc(q.label)}</span><span>${T.i + 1}/${T.qs.length}</span></div>
       <div class="card">${q.head()}${q.hint ? `<p class="muted center t-hint">${q.hint()}</p>` : ""}
-        ${q.say && !q.auto ? `<div class="center" style="margin-bottom:10px"><button class="speak-btn" id="tsay">🔊</button></div>` : ""}
+        ${q.say && !q.auto ? `<div class="center" style="margin-bottom:10px"><button class="speak-btn" id="tsay">${SPK}</button></div>` : ""}
         ${body}<div id="area"></div></div>`, { back: () => testHome() });
     if (q.say) { const b = $("#tsay") || $("#tear"); if (b) b.onclick = () => say(q.say); if (q.auto && !answered) say(q.say); }
     const feedback = () => {
@@ -3014,7 +3021,7 @@
     current = null;
     show("Kana-Regen", `
       <div class="seg" id="rmode">${[["kata", "Katakana"], ["hira", "Hiragana"], ["mix", "Gemischt"], ["words", "Wörter"]].map(([v, l]) => `<button data-v="${v}" class="${v === mode ? "on" : ""}">${l}</button>`).join("")}</div>
-      <div class="game-hud"><span class="lives" id="r-lives">${livesHTML(3)}</span><span id="r-score">0</span><button class="speak-btn" id="r-snd">${g.mute ? "🔇" : "🔊"}</button></div>
+      <div class="game-hud"><span class="lives" id="r-lives">${livesHTML(3)}</span><span id="r-score">0</span><button class="speak-btn" id="r-snd">${g.mute ? IC("i-mute") : SPK}</button></div>
       <div class="rain-field" id="field"><div class="rain-start">${words
         ? `<p>Japanische Wörter fallen herunter. Tippe unten die richtige <b>Bedeutung</b> des <b>roten</b> (untersten) Wortes an, bevor es den Boden berührt.</p>
            <p class="small muted">Es kommen vor allem Wörter, die du schon gelernt hast. Schrift wie oben rechts eingestellt.</p>`
@@ -3023,7 +3030,7 @@
         <p class="small muted">Rekord: ${(words ? g.rainW : g.rain) || 0}</p><button class="btn primary" id="r-go">Los geht's!</button></div></div>
       <div class="rain-opts" id="opts"></div>`, { back: gamesView });
     $app.querySelectorAll("#rmode [data-v]").forEach(b => b.onclick = () => { g.rainMode = b.dataset.v; save(); rainStart(); });
-    $("#r-snd").onclick = () => { g.mute = !g.mute; save(); $("#r-snd").textContent = g.mute ? "🔇" : "🔊"; };
+    $("#r-snd").onclick = () => { g.mute = !g.mute; save(); $("#r-snd").innerHTML = g.mute ? IC("i-mute") : SPK; };
     $("#r-go").onclick = () => rainRun(mode);
   }
   // Wörter für den Wort-Regen: zuerst gelernte/angefangene, sonst die aktiven Lektionen
@@ -3114,7 +3121,7 @@
       const key = words ? "rainW" : "rain", best = g[key] || 0, rec = st.score > best;
       if (rec) g[key] = st.score;
       save();
-      field.classList.add("ended"); field.innerHTML = `<div class="rain-start scroll"><div class="big-emoji">${rec ? "🏆" : "🌸"}</div><h2 style="margin:0">${st.score} Punkte</h2>
+      field.classList.add("ended"); field.innerHTML = `<div class="rain-start scroll"><div class="big-emoji">${IC(rec ? "i-trophy" : "i-sakura", "big-ic")}</div><h2 style="margin:0">${st.score} Punkte</h2>
         <p class="small muted" style="margin:0">${rec ? "Neuer Rekord!" : `Rekord: ${best}`}</p>
         ${st.missed.length ? `<p class="small" style="margin:10px 0 2px">Nochmal anschauen (antippen = anhören):</p>
         <div class="chip-row" style="justify-content:center">${st.missed.map((it, i) => `<button class="chip jp" data-i="${i}">${esc(it.label)}</button>`).join("")}</div>` : ""}
@@ -3137,7 +3144,7 @@
       <div class="sushi-cat">Schnapp dir: <b>${esc(cat.title)}</b></div>
       <div class="game-hud"><span class="lives" id="s-lives">${livesHTML(3)}</span><span id="s-time">⏱ 60</span><span id="s-score">0</span></div>
       <div class="sushi-field" id="sfield"><div class="belt b1"></div><div class="belt b2"></div>
-        <div class="rain-start" id="s-intro"><p>Teller mit Wörtern fahren vorbei. Tippe nur die Teller an, die zum Thema <b>${esc(cat.title)}</b> passen. Falsche Teller kosten eine Blüte ❀.</p>
+        <div class="rain-start" id="s-intro"><p>Teller mit Wörtern fahren vorbei. Tippe nur die Teller an, die zum Thema <b>${esc(cat.title)}</b> passen. Falsche Teller kosten eine Blüte ${IC("i-sakura")}.</p>
           <button class="btn primary" id="s-go">Los geht's!</button></div></div>
       <div id="s-info" class="sushi-info"></div>`, { back: gamesView });
     $("#s-go").onclick = () => sushiRun(cat);
@@ -3205,7 +3212,7 @@
       if (rec) g.sushi = st.score;
       save();
       const chips = arr => `<div class="chip-row" style="justify-content:center">${uniqBy(arr, w => w.kana).map(w => `<button class="chip jp" data-k="${esc(w.kana)}">${esc(w.kana)} = ${esc(w.de)}</button>`).join("")}</div>`;
-      field.classList.add("ended"); field.innerHTML = `<div class="rain-start scroll"><div class="big-emoji">${rec ? "🏆" : "🍣"}</div><h2 style="margin:0">${st.score} Punkte</h2>
+      field.classList.add("ended"); field.innerHTML = `<div class="rain-start scroll"><div class="big-emoji">${IC(rec ? "i-trophy" : "s-sushi", "big-ic")}</div><h2 style="margin:0">${st.score} Punkte</h2>
         <p class="small muted" style="margin:0">${rec ? "Neuer Rekord!" : `Rekord: ${best}`} · ${st.got.length} richtige Teller</p>
         ${st.wrong.length ? `<p class="small" style="margin:8px 0 2px">Passte nicht zu „${esc(cat.title)}“:</p>${chips(st.wrong)}` : ""}
         ${st.missed.length ? `<p class="small" style="margin:8px 0 2px">Verpasst:</p>${chips(st.missed)}` : ""}
@@ -3252,7 +3259,7 @@
         <div class="pz-pool${roman}">${c.order.map(ti => `<button class="pz-chip" data-t="${ti}" ${c.picked.includes(ti) || c.solved ? "disabled" : ""}>${esc(pzTok(p, ti))}</button>`).join("")}</div>
         <div id="after">${c.solved ? `<div class="pz-ok">${c.shown ? "So wäre es richtig:" : "✓ Richtig!"}</div>
             <div class="center jp" style="font-size:20px">${esc(p.j.join(""))}</div><div class="center small muted">${esc(Kana.kanaToRomaji(p.k.join(" "), true))}</div>
-            <div class="row"><button class="btn" id="pz-say">🔊 Anhören</button><button class="btn primary" id="pz-next">Weiter</button></div>`
+            <div class="row"><button class="btn" id="pz-say">${SPK} Anhören</button><button class="btn primary" id="pz-next">Weiter</button></div>`
           : c.bad.length ? `<p class="small center" style="color:var(--bad)">Noch nicht ganz – tippe die roten Teile an, um sie zurückzulegen.</p>${c.tries >= 2 ? `<button class="btn" id="pz-show">Lösung zeigen</button>` : ""}` : ""}</div>
       </div>`, { back: gamesView });
     $app.querySelectorAll(".pz-pool [data-t]").forEach(b => b.onclick = () => {

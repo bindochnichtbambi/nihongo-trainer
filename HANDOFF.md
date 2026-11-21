@@ -1,9 +1,15 @@
 # Übergabe – Stand 21.11.2026
 
-Online-Version **v46** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
+Online-Version **v47** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
 Git ist auf diesem Computer installiert (`C:\Program Files\Git\cmd\git.exe`), Anmeldung bei GitHub läuft über den Browser. Hochladen am besten im Terminal-Tab des Benutzers (`git push`), weil die Anmeldung dort ein Fenster öffnen kann.
 
 Konzept, Technik und Konventionen stehen in `CLAUDE.md`.
+
+## Neu in v47 (21.11.2026, online)
+
+- **Keine Emojis mehr** in Knöpfen und Ergebnis-Seiten: neue Sprite-Symbole `i-speaker`, `i-mute`, `i-mic`, `i-trophy`, `i-eye`; Helfer `IC()`, `SPK`, `MIC`; `emoIcons()` in `show()` ersetzt `big-emoji` automatisch (`EMO_IC`). „DE“-Schild statt Flagge.
+- Kranich in der Lern-Serie gespiegelt (schaut nach rechts), auf der Test-Kachel unverändert.
+- Weitere Ideen aus der Liste (noch offen): Katakana gezielt üben, Anime-/Alltagssätze, „langsam anhören“, Tagesziel, Strichdaten offline vorladen, bessere Stimmen, Fehler-Sammlung.
 
 ## Neu in v46 (21.11.2026, online)
 
