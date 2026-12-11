@@ -1,11 +1,11 @@
 # Übergabe – Stand 11.12.2026
 
-Online-Version **v48** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
+Online-Version **v49** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
 Git ist auf diesem Computer installiert (`C:\Program Files\Git\cmd\git.exe`), Anmeldung bei GitHub läuft über den Browser. Hochladen am besten im Terminal-Tab des Benutzers (`git push`), weil die Anmeldung dort ein Fenster öffnen kann.
 
 Konzept, Technik und Konventionen stehen in `CLAUDE.md`.
 
-## Neu in v49 (11.12.2026, lokal getestet)
+## Neu in v49 (11.12.2026, online)
 
 - **Was ist das?**: Bei einigen Hinweis-Wörtern stand das Deutsche im Kanji-Feld (z. B. `いちご=Erdbeeren`), dadurch las die Stimme Deutsch vor. Format ist immer `kana=kanji=deutsch`, ohne Kanji also `タイヤ==Räder`. Alle Hinweis-Wörter haben jetzt eine Übersetzung (im Browser gegen Wortschatz/GLOSS geprüft).
 - **Wo ist die Katze?**: Schachteln sind zugeklebt (Klebeband `.pos-tape`), bei うしろ schaut der Schwanz seitlich hinter der Schachtel hervor – nicht mehr mit なか (offene Schachtel) zu verwechseln.
