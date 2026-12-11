@@ -480,7 +480,7 @@ window.STORIES.push(
     pages: [
       { lines: ["さとう=佐藤=Sato (Name)|さん|は|かいしゃいん=会社員|です。", "まいにち=毎日|かいしゃ=会社=Firma|に|いきます。=行きます。=geht"], de: "Herr Sato ist Angestellter. Er geht jeden Tag zur Firma." },
       { lines: ["うち|から|えき=駅|まで|じてんしゃ=自転車|で|いきます。=行きます。=fährt", "ごふん=5分=5 Minuten|ぐらい|です。"], de: "Von zu Hause bis zum Bahnhof fährt er mit dem Velo. Etwa fünf Minuten." },
-      { lines: ["えき=駅|で|でんしゃ=電車|に|のります。=乗ります。=steigt ein", "でんしゃ=電車|は|はやい=速い|です。"], de: "Am Bahnhof steigt er in den Zug. Der Zug ist schnell." },
+      { lines: ["えき=駅|で|でんしゃ=電車|に|のります。=乗ります。=steigt ein", "でんしゃ=電車|は|はやい=速い=schnell|です。"], de: "Am Bahnhof steigt er in den Zug. Der Zug ist schnell." },
       { lines: ["さくらえき=さくら駅=Bahnhof Sakura|で|でんしゃ=電車|を|おります。=降ります。=steigt aus", "そして、|かいしゃ=会社|まで|あるいて=歩いて|いきます。=行きます。=geht"], de: "Am Bahnhof Sakura steigt er aus. Dann geht er zu Fuss zur Firma." },
       { lines: ["あめ=雨|の|ひ=日=Tag|は|バス|で|いきます。=行きます。=fährt", "でも、|バス|は|おそい=遅い|です。"], de: "An Regentagen fährt er mit dem Bus. Aber der Bus ist langsam." },
     ],

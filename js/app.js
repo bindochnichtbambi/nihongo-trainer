@@ -105,6 +105,15 @@
     }
     return `<span class="jp${long}">${esc(w.kana)}</span>`;
   }
+  // Deutsch als Frage: japanische Hinweise in Klammern dürfen das gesuchte Wort nicht verraten
+  function deQ(w) {
+    let d = w.de || "";
+    const cut = x => (x || "").replace(/[。！？!?]/g, "").trim();
+    [cut(w.kana), cut(w.kanji)].filter(Boolean).forEach(x => { d = d.split(x).join("＿＿"); });
+    return d;
+  }
+  // Deutsch als Antwort-Möglichkeit: Klammern mit Japanisch weglassen (sonst erkennt man die Lösung am Wort)
+  const dePlain = d => String(d || "").replace(/\s*\([^)]*[぀-ヿ一-鿿][^)]*\)/g, "").trim() || d;
   function readingText(kana, script) { return (script || DB.settings.script) === "romaji" ? Kana.kanaToRomaji(kana) : kana; }
   function formsHTML(w) {
     return `<dl class="forms">${w.kanji ? `<dt>Kanji</dt><dd>${esc(w.kanji)}</dd>` : ""}<dt>Kana</dt><dd>${esc(w.kana)}</dd><dt>Romaji</dt><dd>${esc(w.romaji)}</dd><dt>Deutsch</dt><dd style="font-family:inherit">${esc(w.de)}</dd></dl>`;
@@ -286,6 +295,15 @@
     if (n > (DB.streakBest || 0)) { DB.streakBest = n; save(); }
     return { n, learnedToday, today, best: DB.streakBest || 0 };
   }
+  // Tage, an denen die App benutzt wurde (gesamt): DB.useDays = Liste der Tages-Schlüssel.
+  // Beim ersten Mal werden alle bisherigen Lerntage aus DB.log übernommen; danach zählt jedes Öffnen der Startseite.
+  function useDaysTotal() {
+    const set = new Set(DB.useDays || Object.keys(DB.log).filter(k => DB.log[k] > 0));
+    const today = dayKey(Date.now()), n0 = (DB.useDays || []).length;
+    set.add(today);
+    if (!DB.useDays || set.size !== n0) { DB.useDays = [...set].sort(); save(); }
+    return set.size;
+  }
   // Wochen-Karte ganz oben: Titel, Wochentage Mo–So mit Datum, darunter Wolken.
   // Der Kranich sitzt auf der Wolke des letzten Lerntags und springt beim ersten Öffnen nach dem Lernen auf die Wolke von heute.
   function streakHero() {
@@ -300,7 +318,8 @@
     const cls = jump ? (from >= 0 ? " hop" : " drop") : S.learnedToday ? " proud" : S.n ? "" : " wait";
     const cloud = `<svg class="sh-cloud" viewBox="0 0 50 26"><path d="M9 23 C2 23 2 14 9 14 C9 7 18 5 21 10 C24 3 35 3 36 11 C43 9 47 16 43 20 C46 23 44 23 41 23 Z"/></svg>`;
     // unten nur die Zahl, ohne Hinweis-Satz (Wunsch der Person)
-    const info = `<span class="sh-stat"><b>${S.n}</b> ${S.n === 1 ? "Tag" : "Tage"} <span class="muted">· Rekord</span> <b>${S.best}</b></span>`;
+    const total = useDaysTotal();
+    const info = `<span class="sh-stat"><b>${S.n}</b> ${S.n === 1 ? "Tag" : "Tage"} am Stück <span class="muted">· gesamt</span> <b>${total}</b> ${total === 1 ? "Tag" : "Tage"}</span>`;
     return `<div class="card streak-hero">
       <div class="sh-week">${days.map(d => `<div class="sh-col${d.on ? " on" : ""}${d.today ? " today" : ""}${d.future ? " future" : ""}">
         ${cloud}<div class="sh-day"><span class="jp">${d.wd}</span><b>${d.date}</b></div></div>`).join("")}
@@ -343,7 +362,7 @@
         ["m-house", "s-house", "🏠", "Haus", "Räume & Stockwerke"],
         ["m-kanji", "kanji", "漢", "Kanji", "Eselsbrücken & Lesungen"],
         ["m-write", "brush", "✍️", "Schreiben", "Kanji & Kana zeichnen"],
-        ["m-games", "daruma", "🎮", "Spiele", "Kana-Regen, Sushi, Puzzle"],
+        ["m-games", "daruma", "🎮", "Spiele", "Regen, Sushi, Weg, Rätsel …"],
         ["m-test", "crane", "📝", "Test", "Alles gemischt prüfen"],
       ].map(([id, ic, emo, t, sub], i) => `<button class="tile ${(Math.floor(i / 2) + i % 2) % 2 ? "beige" : "red"}" id="${id}">
           <span class="ico"><i class="emo">${emo}</i><svg class="pic"><use href="#${ic.startsWith("s-") ? ic : "i-" + ic}"/></svg></span>
@@ -514,7 +533,7 @@
       const opts = shuffle([w, ...uniqBy([...same, ...shuffle(pool)], x => x.de).slice(0, 3)]);
       show(title, cardShell(task, `
         <div class="prompt">${jp(w)}<div class="sub">Was bedeutet das?</div></div>
-        <div class="options">${opts.map((o, i) => `<button class="option" data-i="${i}">${esc(o.de)}</button>`).join("")}</div>
+        <div class="options">${opts.map((o, i) => `<button class="option" data-i="${i}">${esc(dePlain(o.de))}</button>`).join("")}</div>
         <div id="after"></div>`), { back: backHome });
       $app.querySelectorAll(".option").forEach(b => b.onclick = () => {
         const chosen = opts[+b.dataset.i], ok = chosen.id === w.id;
@@ -526,7 +545,7 @@
       });
     } else if (task.mode === 2) {
       show(title, cardShell(task, `
-        <div class="prompt"><div class="de">${esc(w.de)}</div><div class="sub">Wie heisst das auf Japanisch?</div></div>
+        <div class="prompt"><div class="de">${esc(deQ(w))}</div><div class="sub">Wie heisst das auf Japanisch?</div></div>
         <div class="timer"><i id="bar"></i></div>
         <div id="area"><button class="btn" id="reveal">Aufdecken</button></div>`), { back: backHome });
       const sec = DB.settings.recallSec, bar = $("#bar");
@@ -546,7 +565,7 @@
       }
     } else if (task.mode === 3) {
       if (!SR) {
-        show(title, cardShell(task, `<div class="prompt"><div class="de">${esc(w.de)}</div><div class="sub">Sag es laut – Spracherkennung wird von diesem Browser nicht unterstützt (Chrome auf dem Pixel kann es).</div></div>
+        show(title, cardShell(task, `<div class="prompt"><div class="de">${esc(deQ(w))}</div><div class="sub">Sag es laut – Spracherkennung wird von diesem Browser nicht unterstützt (Chrome auf dem Pixel kann es).</div></div>
           <button class="btn" id="reveal">Aufdecken</button><div id="area"></div>`), { back: backHome });
         $("#reveal").onclick = () => { $("#area").innerHTML = `<div class="prompt" style="min-height:0">${jp(w)}</div><div class="row"><button class="btn bad" id="no">Falsch</button><button class="btn good" id="yes">Richtig</button></div>`; say(w.kana); $("#no").onclick = () => answer(task, false); $("#yes").onclick = () => answer(task, true); };
         return;
@@ -557,7 +576,7 @@
       const short = !reply && bare.length <= 2 && !w.p;
       const gap = DB.settings.script === "romaji" ? "___" : "＿＿";
       show(title, cardShell(task, `
-        <div class="prompt"><div class="de">${esc(w.de)}</div><div class="sub">Tippe aufs Mikrofon und sprich auf Japanisch</div></div>
+        <div class="prompt"><div class="de">${esc(deQ(w))}</div><div class="sub">Tippe aufs Mikrofon und sprich auf Japanisch</div></div>
         ${short ? tipBox(`Kurzes Wort: Sag es am besten in einem kleinen Satz, zum Beispiel „<span class="jp">${gap} ${esc(scriptText("です", "", true))}</span>“ oder „<span class="jp">${esc(scriptText("これは", "", true))} ${gap} ${esc(scriptText("です", "", true))}</span>“. Das wird viel besser erkannt.`)
           : reply ? tipBox(`Kurzes Wort: Sprich es deutlich und nicht zu schnell. Du kannst es auch zweimal sagen.`) : ""}
         <button class="mic" id="mic" aria-label="Sprechen">${MIC}</button>
@@ -600,7 +619,7 @@
     } else if (task.mode === 4) {
       const romaji = DB.settings.script === "romaji";
       show(title, cardShell(task, `
-        <div class="prompt"><div class="de">${esc(w.de)}</div><div class="sub">${romaji ? "Schreib es in Romaji" : "Schreib es auf Japanisch (Kana, Kanji oder Romaji)"}</div></div>
+        <div class="prompt"><div class="de">${esc(deQ(w))}</div><div class="sub">${romaji ? "Schreib es in Romaji" : "Schreib es auf Japanisch (Kana, Kanji oder Romaji)"}</div></div>
         <form id="f"><input class="answer-input" id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${romaji ? "en" : "ja"}" placeholder="${romaji ? "z. B. taberu" : "例：たべます"}">
         <button class="btn primary" type="submit">Prüfen</button></form>
         <div id="area"></div>`), { back: backHome });
@@ -1553,7 +1572,8 @@
     window.STORIES.forEach(s => { s.pages.forEach(p => p.lines.forEach(scan)); s.questions.forEach(q => scan(q.q)); });
     return TOKDICT;
   }
-  const tokDe = t => t.de || tokDict()[Kana.stripJP(t.kana)] || "";
+  // Kanji zuerst nachschlagen: はやい kann 早い (früh) oder 速い (schnell) sein
+  const tokDe = t => t.de || (t.kanji && Kana.hasKanji(t.kanji) && tokDict()[Kana.stripJP(t.kanji)]) || tokDict()[Kana.stripJP(t.kana)] || "";
   function tokRomaji(t) { const c = core(t.kana); return PART[c] ? t.kana.replace(c, PART[c]) : Kana.kanaToRomaji(t.kana); }
   function tokText(t) {
     const sc = DB.settings.script;
@@ -2531,7 +2551,7 @@
   function testGens(maxL, used) {
     const words = activeWords(), single = words.filter(w => !w.p);
     const pickU = (arr, key) => { const c = shuffle(arr).find(x => !used.has(key(x))); if (c) used.add(key(c)); return c; };
-    const deOpt = v => esc(v), jpOpt = w => jp(w);
+    const deOpt = v => esc(dePlain(v)), jpOpt = w => jp(w);
     return {
       vok1() {      // Wort → Bedeutung
         const w = pickU(single, x => "w" + x.kana); if (!w) return null;
@@ -2540,12 +2560,12 @@
       },
       vok2() {      // Bedeutung → Wort
         const w = pickU(single, x => "w" + x.kana); if (!w) return null;
-        return { cat: "vok", label: "Wie sagt man?", head: () => `<div class="t-de">${esc(w.de)}</div>`, jpOpts: true,
+        return { cat: "vok", label: "Wie sagt man?", head: () => `<div class="t-de">${esc(deQ(w))}</div>`, jpOpts: true,
           opts: mkOpts(w, single, x => x.kana), optH: jpOpt, sum: () => `${esc(w.de)} = ${jp(w)}`, after: wSay(w) };
       },
       schreib() {   // Bedeutung → selbst schreiben
         const w = pickU(single.filter(x => [...x.kana].length <= 8), x => "w" + x.kana); if (!w) return null;
-        return { cat: "vok", label: "Schreib es auf Japanisch", kind: "type", w, head: () => `<div class="t-de">${esc(w.de)}</div>`,
+        return { cat: "vok", label: "Schreib es auf Japanisch", kind: "type", w, head: () => `<div class="t-de">${esc(deQ(w))}</div>`,
           sum: () => `${esc(w.de)} = ${jp(w)}`, after: wSay(w) };
       },
       hor() {       // Hören → Bedeutung (auch kurze Sätze)
@@ -3006,11 +3026,15 @@
       ${wideTile("g-sushi", "s-sushi", "🍣", "Sushi-Band", `Nur die passenden Teller schnappen${g.sushi ? ` · Rekord ${g.sushi}` : ""}`)}
       ${wideTile("g-puzzle", "s-bubble", "🧩", "Satz-Puzzle", `Sätze richtig zusammensetzen${g.puzzle ? ` · ${g.puzzle} gelöst` : ""}`, "red")}
       ${wideTile("g-memory", "i-kanji", "🀄", "Kanji-Memory", `Kanji und Bedeutung finden${g.mem && g.mem.best && g.mem.best[g.mem.mode || "mean"] ? ` · Rekord ${g.mem.best[g.mem.mode || "mean"]} Züge` : ""}`)}
+      ${wideTile("g-route", "s-map", "", "Weg finden", `Geradeaus, links, rechts – und wo ist die Katze?`, "red")}
+      ${wideTile("g-riddle", "s-question", "", "Was ist das?", `3 Hinweise – errate das Wort${g.riddle ? ` · Rekord ${g.riddle}` : ""}`)}
       </div>`, { back: home });
     $("#g-memory").onclick = memoryStart;
     $("#g-rain").onclick = rainStart;
     $("#g-sushi").onclick = sushiStart;
     $("#g-puzzle").onclick = puzzleStart;
+    $("#g-route").onclick = routeStart;
+    $("#g-riddle").onclick = riddleStart;
   }
   const LIFE = on => `<svg class="life${on ? "" : " off"}" viewBox="-10 -10 20 20"><use href="#i-bloom"/></svg>`;
   const livesHTML = n => LIFE(1).repeat(Math.max(0, n)) + LIFE(0).repeat(Math.max(0, 3 - n));
@@ -3292,6 +3316,362 @@
       ${tipBox(`Es kommen Sätze bis Lektion ${P.maxL} – je mehr Lektionen du einschaltest, desto mehr Sätze.`)}
       <button class="btn primary" id="pz-again">Nochmal</button><button class="btn" id="pz-games">Zu den Spielen</button></div>`, { back: gamesView });
     $("#pz-again").onclick = puzzleStart; $("#pz-games").onclick = gamesView;
+  }
+
+  // --- Was ist das? (Rätsel mit 3 Hinweisen) ---
+  let RD = null;
+  const rdWord = a => ({ kana: a[0], kanji: a[1], de: a[2], romaji: Kana.kanaToRomaji(a[0]) });
+  function riddleStart() {
+    RD = { round: shuffle(window.RIDDLES).slice(0, 8), i: 0, pts: 0, right: 0, cur: null };
+    riddleCard();
+  }
+  function riddleCard() {
+    const R = RD;
+    if (R.i >= R.round.length) return riddleEnd();
+    const r = R.round[R.i];
+    if (!R.cur || R.cur.r !== r) {
+      const same = shuffle(window.RIDDLES.filter(x => x !== r && x.c === r.c)), rest = shuffle(window.RIDDLES.filter(x => x.c !== r.c));
+      R.cur = { r, shown: 1, opts: false, miss: 0, done: false, ok: false, typed: "", choices: shuffle([r, ...same.concat(rest).slice(0, 2)]) };
+    }
+    const c = R.cur, w = rdWord(r.a), all = c.done || c.shown >= 3;
+    const romaji = DB.settings.script === "romaji";
+    TOKS = [];
+    current = { rerender: riddleCard };
+    const q = "これ|は|なん=何|ですか。";
+    show("Was ist das?", `
+      <div class="stage-label"><span>Was ist das? · ${R.pts} Punkte</span><span>${R.i + 1}/${R.round.length}</span></div>
+      <div class="card">
+        <ol class="rd-hints">${r.h.slice(0, all ? 3 : c.shown).map((h, i) => `<li><span class="rd-n">${i + 1}</span><span class="jp">${lineHTML(parseLine(h))}</span></li>`).join("")}</ol>
+        ${all ? `<div class="rd-q jp">${lineHTML(parseLine(q))}</div>` : ""}
+        <div class="row rd-tools"><button class="btn" id="rd-say">${SPK} Anhören</button>${!all ? `<button class="btn" id="rd-more">Nächster Hinweis</button>` : ""}</div>
+        <div id="area">${c.done ? `<div class="feedback ${c.ok ? "ok" : "no"}">${c.ok ? "✓ Richtig!" : "✗ Die Lösung:"}<div>${jp(w)}</div>
+            <div class="small">${esc(w.de)}${romaji ? "" : ` · ${esc(w.romaji)}`}</div></div>
+            <div class="row"><button class="btn" id="rd-sayw">${SPK} Wort</button><button class="btn primary" id="rd-next">Weiter</button></div>`
+          : `<form id="rd-f"><input class="answer-input" id="rd-inp" value="${esc(c.typed)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${romaji ? "en" : "ja"}" placeholder="${romaji ? "z. B. pizza" : "例：ピザ"}">
+              <button class="btn primary" type="submit">Prüfen</button></form>
+            ${c.miss ? `<p class="small center" style="color:var(--bad);margin:8px 0 0">Leider nicht – versuch es nochmal${c.opts ? " oder wähle unten" : ""}.</p>` : ""}
+            ${c.opts ? `<div class="options rd-opts">${c.choices.map((x, i) => `<button class="option jp" data-i="${i}">${jp(rdWord(x.a))}</button>`).join("")}</div>`
+              : `<button class="btn" id="rd-opts">3 Antworten zeigen</button>`}`}</div>
+      </div>
+      ${R.i === 0 && !c.done ? tipBox(`Lies die Hinweise und schreib unten, was es ist (Kana, Kanji oder Romaji). Je weniger Hinweise du brauchst, desto mehr Punkte. Wenn du nicht weiterkommst: „3 Antworten zeigen“.<br>Wort antippen = anhören, lange drücken = Übersetzung.`) : ""}`, { back: gamesView });
+    const keep = () => { const i = $("#rd-inp"); if (i) c.typed = i.value; };
+    $("#rd-say").onclick = () => playSeq([...r.h.slice(0, all ? 3 : c.shown), ...(all ? [q] : [])].map(h => lineSay(parseLine(h))));
+    if ($("#rd-more")) $("#rd-more").onclick = () => { keep(); c.shown++; riddleCard(); };
+    if ($("#rd-opts")) $("#rd-opts").onclick = () => { keep(); c.opts = true; riddleCard(); };
+    const finish = ok => {
+      c.done = true; c.ok = ok;
+      if (ok) { R.right++; R.pts += c.opts ? 1 : Math.max(1, 5 - c.shown - c.miss); }
+      riddleCard(); say(w.kana);
+    };
+    if ($("#rd-f")) $("#rd-f").onsubmit = e => {
+      e.preventDefault(); keep();
+      const v = c.typed.trim(); if (!v) return;
+      const ok = [r.a[0], ...r.alt].some(k => Kana.matches(v, k, k === r.a[0] ? r.a[1] : "", false));
+      if (ok) finish(true); else { c.miss++; riddleCard(); }
+    };
+    $app.querySelectorAll(".rd-opts [data-i]").forEach(b => b.onclick = () => finish(c.choices[+b.dataset.i] === r));
+    if ($("#rd-sayw")) $("#rd-sayw").onclick = () => say(w.kana);
+    if ($("#rd-next")) $("#rd-next").onclick = () => { R.i++; riddleCard(); };
+  }
+  function riddleEnd() {
+    const R = RD, g = gstore(), rec = R.pts > (g.riddle || 0);
+    if (rec) { g.riddle = R.pts; save(); }
+    current = null;
+    show("Was ist das?", `<div class="card center"><div class="big-emoji">${rec ? "🏆" : "🧩"}</div>
+      <h2>${R.pts} Punkte</h2><p>${R.right} von ${R.round.length} erraten${rec ? "<br><b>Neuer Rekord!</b>" : g.riddle ? `<br><span class="small muted">Rekord: ${g.riddle}</span>` : ""}</p>
+      ${tipBox("Punkte: nach 1 Hinweis 4, nach 2 Hinweisen 3, nach 3 Hinweisen 2, mit den 3 Antworten 1. Ein falscher Versuch kostet einen Punkt.")}
+      <button class="btn primary" id="rd-again">Nochmal</button><button class="btn" id="rd-games">Zu den Spielen</button></div>`, { back: gamesView });
+    $("#rd-again").onclick = riddleStart; $("#rd-games").onclick = gamesView;
+  }
+
+  // --- Weg finden ---
+  const ARR_ROT = { s: 0, r: 90, b: 180, l: 270 };
+  const arrowIC = (d, cls = "arr-ic") => `<svg class="${cls}" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -10.5 L9.5 0 H3.6 V10.5 H-3.6 V0 H-9.5Z" transform="rotate(${ARR_ROT[d]})"/></svg>`;
+  const ARR_DE = { s: "geradeaus", l: "links", r: "rechts", b: "zurück" };
+  function routeStart() {
+    const g = gstore();
+    current = { rerender: routeStart };
+    show("Weg finden", `<div class="games-list">
+      ${wideTile("ro-read", "s-map", "", "Weg lesen", "Wegbeschreibung lesen und auf dem Stadtplan gehen", "red")}
+      ${wideTile("ro-hear", "i-speaker", "", "Weg hören", "Nur zuhören – dann den Weg gehen")}
+      ${wideTile("ro-dir", "i-torii", "", "Richtungen", "まっすぐ・みぎ・ひだり – Wort ↔ Pfeil", "red")}
+      ${wideTile("ro-pos", "i-cat", "", "Wo ist die Katze?", "なか・まえ・うしろ・よこ・うえ・した …")}
+      </div>${tipBox("Auf dem Stadtplan gehst du mit drei Pfeilen: <b>↑</b> einen Block geradeaus, <b>←</b> / <b>→</b> links oder rechts abbiegen (aus deiner Sicht) und einen Block weiter. Am Ende tippst du das Ziel an.")}`, { back: gamesView });
+    $("#ro-read").onclick = () => routeRun(false);
+    $("#ro-hear").onclick = () => routeRun(true);
+    $("#ro-dir").onclick = dirStart;
+    $("#ro-pos").onclick = posStart;
+  }
+  const RDX = [0, 1, 0, -1], RDY = [-1, 0, 1, 0];
+  // Zufälliger Weg auf einem Stadtplan mit 4×4 Blöcken (Kreuzungen 0–4); Start unten in der Mitte, Blick nach oben
+  function routeMake(n) {
+    for (let t = 0; t < 300; t++) {
+      let x = 2, y = 4, h = 0, ok = true;
+      const pts = [[x, y]], steps = [];
+      for (let k = 0; k < n && ok; k++) {
+        const opts = k === 0 ? ["s"] : steps[k - 1] === "s" ? shuffle(["l", "r"]) : shuffle(["s", "l", "r", "l", "r"]);
+        ok = false;
+        for (const d of opts) {
+          const nh = d === "s" ? h : d === "r" ? (h + 1) % 4 : (h + 3) % 4, nx = x + RDX[nh], ny = y + RDY[nh];
+          if (nx < 0 || nx > 4 || ny < 0 || ny > 4 || pts.some(p => p[0] === nx && p[1] === ny)) continue;
+          x = nx; y = ny; h = nh; pts.push([x, y]); steps.push(d); ok = true; break;
+        }
+      }
+      if (!ok) continue;
+      // Gebäude rechts / links vorne an der letzten Kreuzung
+      const cell = s => { const sx = s === "r" ? -RDY[h] : RDY[h], sy = s === "r" ? RDX[h] : -RDX[h];
+        return [Math.floor(x + (RDX[h] + sx) / 2), Math.floor(y + (RDY[h] + sy) / 2)]; };
+      const inside = c => c[0] >= 0 && c[0] < 4 && c[1] >= 0 && c[1] < 4;
+      const R = cell("r"), L = cell("l");
+      if (!inside(R) || !inside(L)) continue;
+      const side = gpick(["r", "l"]);
+      return { steps, pts, h, side, cells: { r: R, l: L } };
+    }
+    return null;
+  }
+  let RO = null;
+  function routeRun(hear) {
+    RO = { hear, i: 0, n: 5, perfect: 0, lens: [3, 3, 4, 4, 5] };
+    routeMap();
+  }
+  function routeMap() {
+    const P = RO;
+    if (P.i >= P.n) return routeEnd();
+    const path = routeMake(P.lens[P.i]);
+    const goal = gpick(window.ROUTE_GOALS);
+    const comma = s => { const a = s.split("|"), l = a.pop().split("="); l[0] += "、"; if (l[1]) l[1] += "、"; return [...a, l.join("=")].join("|"); };
+    const clauses = path.steps.map(d => gpick(window.ROUTE_STEPS[d]));
+    const instr = clauses.map((c, k) => k < clauses.length - 1 ? comma(c) : c + "|ください。").join("|");
+    const goalTok = `${goal[0]}=${goal[1]}=${goal[2]}`;
+    const lines = [
+      ["A", `すみません、==Entschuldigung|${goalTok}|は|どこ|ですか。`],
+      ["B", instr],
+      ["B", `${goalTok}|は|${path.side === "r" ? "みぎ=右=rechts" : "ひだり=左=links"}|に|あります。`],
+      ["A", "ありがとう ございます。=ありがとうございます。=Danke"],
+    ];
+    const st = { k: 0, miss: 0, stepMiss: 0, phase: "walk", x: 2, y: 4, h: 0, rot: 0, peek: !P.hear, pickedBad: null };
+    const C = 60, O = 20, px = v => O + v * C;
+    // Stadtplan zeichnen
+    let blocks = "";
+    for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
+      const bx = px(cx) + 11, by = px(cy) + 11, park = (cx * 7 + cy * 3 + P.i) % 9 === 0;
+      blocks += `<g class="ro-cell" data-c="${cx},${cy}"><rect class="ro-blk${park ? " park" : ""}" x="${bx}" y="${by}" width="38" height="38" rx="5"/>
+        ${park ? `<use href="#s-tree" x="${bx + 7}" y="${by + 6}" width="24" height="24"/>` : `<rect class="ro-roof" x="${bx + 7}" y="${by + 8}" width="11" height="9" rx="1.5"/><rect class="ro-roof" x="${bx + 21}" y="${by + 20}" width="11" height="9" rx="1.5"/>`}</g>`;
+    }
+    let streets = "";
+    for (let v = 0; v <= 4; v++) streets += `<path d="M${px(v)} ${O - 12} V${px(4) + 12}"/><path d="M${O - 12} ${px(v)} H${px(4) + 12}"/>`;
+    TOKS = [];
+    current = null;
+    show(P.hear ? "Weg hören" : "Weg lesen", `
+      <div class="stage-label"><span>${P.hear ? "Hör zu und geh den Weg" : "Lies und geh den Weg"}</span><span>${P.i + 1}/${P.n}</span></div>
+      <div class="card ro-card">
+        <div id="ro-text" class="ro-text"></div>
+        <svg class="ro-map" viewBox="0 0 280 280">
+          <g class="ro-streets">${streets}</g>${blocks}
+          <polyline id="ro-trail" class="ro-trail" points="${px(2)},${px(4)}"/>
+          <circle class="ro-start" cx="${px(2)}" cy="${px(4)}" r="5"/>
+          <g id="ro-me" class="ro-me" style="transform:translate(${px(2)}px,${px(4)}px) rotate(0deg)"><circle r="11"/><path d="M0 -7 L6 3 H-6Z"/></g>
+        </svg>
+        <div id="ro-msg" class="ro-msg"></div>
+        <div class="ro-pad" id="ro-pad">${["l", "s", "r"].map(d => `<button class="ro-btn" data-d="${d}" aria-label="${ARR_DE[d]}">${arrowIC(d)}</button>`).join("")}</div>
+      </div>`, { back: routeStart });
+    const voices = { A: voiceFor("f"), B: voiceFor("m") };
+    const play = () => playSeq(lines.map(l => lineSay(parseLine(l[1]))), null, lines.map(l => voices[l[0]]));
+    function text() {
+      TOKS = [];
+      $("#ro-text").innerHTML = st.peek
+        ? lines.filter((l, i) => i < lines.length - 1).map(l => `<div class="ro-line ${l[0] === "A" ? "a" : "b"}"><span class="jp">${lineHTML(parseLine(l[1]))}</span></div>`).join("") + `<button class="btn ro-play" id="ro-play">${SPK} Anhören</button>`
+        : `<div class="ro-hear"><button class="btn primary" id="ro-play">${SPK} Anhören</button><button class="btn" id="ro-peek">Text zeigen</button></div>`;
+      $("#ro-play").onclick = play;
+      if ($("#ro-peek")) $("#ro-peek").onclick = () => { st.peek = true; st.peeked = true; text(); };
+    }
+    const msg = (h, cls = "") => { const m = $("#ro-msg"); m.className = "ro-msg " + cls; m.innerHTML = h; };
+    function move(d) {
+      const nh = d === "s" ? st.h : d === "r" ? (st.h + 1) % 4 : (st.h + 3) % 4;
+      st.rot += d === "r" ? 90 : d === "l" ? -90 : 0;
+      st.h = nh; st.x += RDX[nh]; st.y += RDY[nh];
+      $("#ro-me").style.transform = `translate(${px(st.x)}px,${px(st.y)}px) rotate(${st.rot}deg)`;
+      const tr = $("#ro-trail"); tr.setAttribute("points", tr.getAttribute("points") + ` ${px(st.x)},${px(st.y)}`);
+    }
+    function startPick() {
+      st.phase = "pick";
+      $("#ro-pad").hidden = true;
+      msg(`Wo ist <b class="jp">${esc(scriptText(goal[0], goal[1]))}</b>? Tippe das richtige Haus an.`);
+      ["r", "l"].forEach(s => { const c = path.cells[s], el = $app.querySelector(`[data-c="${c[0]},${c[1]}"]`); el.classList.add("cand"); el.onclick = () => pick(s, el); });
+    }
+    function pick(s, el) {
+      if (st.phase !== "pick") return;
+      const ok = s === path.side, c = path.cells[path.side], g = $app.querySelector(`[data-c="${c[0]},${c[1]}"]`);
+      $app.querySelectorAll(".cand").forEach(x => { x.classList.remove("cand"); x.onclick = null; });
+      if (!ok) { st.miss++; el.classList.add("bad"); }
+      st.phase = "done";
+      const bx = px(c[0]) + 11, by = px(c[1]) + 11;
+      g.classList.add("goal");
+      g.insertAdjacentHTML("beforeend", goal[3] ? `<rect class="ro-goalbg" x="${bx}" y="${by}" width="38" height="38" rx="5"/><use href="#${goal[3]}" x="${bx + 4}" y="${by + 4}" width="30" height="30"/>`
+        : `<rect class="ro-goalbg" x="${bx}" y="${by}" width="38" height="38" rx="5"/><text class="ro-goaltxt" x="${bx + 19}" y="${by + 25}" text-anchor="middle">${esc(goal[1] || goal[0]).slice(0, 2)}</text>`);
+      const perfect = st.miss === 0 && !st.peeked;
+      if (perfect) P.perfect++;
+      if (!st.peek) { st.peek = true; text(); }
+      msg(`${ok ? "✓ Angekommen" : `✗ Es war ${path.side === "r" ? "rechts" : "links"}`}: <b class="jp">${esc(scriptText(goal[0], goal[1]))}</b> = ${esc(goal[2])}
+        ${st.miss ? `<span class="small"> · ${st.miss} Fehler</span>` : ""}<div class="row" style="margin-top:10px"><button class="btn primary" id="ro-next">Weiter</button></div>`, ok ? "ok" : "no");
+      say(goal[0]);
+      $("#ro-next").onclick = () => { P.i++; routeMap(); };
+    }
+    $app.querySelectorAll(".ro-btn").forEach(b => b.onclick = () => {
+      if (st.phase !== "walk") return;
+      const want = path.steps[st.k], d = b.dataset.d;
+      if (d === want) {
+        move(d); st.k++; st.stepMiss = 0;
+        $app.querySelectorAll(".ro-btn").forEach(x => x.classList.remove("hint", "bad"));
+        msg(st.k < path.steps.length ? `${st.k} von ${path.steps.length} Schritten` : "");
+        if (st.k >= path.steps.length) startPick();
+      } else {
+        st.miss++; st.stepMiss++;
+        b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad");
+        if (st.stepMiss >= 2) $app.querySelector(`.ro-btn[data-d="${want}"]`).classList.add("hint");
+        msg(st.stepMiss >= 2 ? `Tipp: ${ARR_DE[want]}` : `Nicht ganz – ${P.hear ? "hör" : "lies"} nochmal genau.`, "no");
+      }
+    });
+    text();
+    msg(`0 von ${path.steps.length} Schritten`);
+    if (P.hear) setTimeout(play, 350);
+  }
+  function routeEnd() {
+    const P = RO, g = gstore(), key = P.hear ? "routeH" : "routeR", rec = P.perfect > (g[key] || 0);
+    if (rec) { g[key] = P.perfect; save(); }
+    show(P.hear ? "Weg hören" : "Weg lesen", `<div class="card center"><div class="big-emoji">${P.perfect === P.n ? "🏆" : "🌸"}</div>
+      <h2>${P.perfect} von ${P.n} Wegen ohne Fehler</h2>
+      ${tipBox(P.hear ? "Beim Hören zählt ein Weg nur ohne „Text zeigen“ als fehlerfrei. Nochmal anhören ist erlaubt." : "Probier auch „Weg hören“ – dort siehst du den Text erst am Schluss.")}
+      <button class="btn primary" id="ro-again">Nochmal</button><button class="btn" id="ro-menu">Zurück</button></div>`, { back: routeStart });
+    $("#ro-again").onclick = () => routeRun(P.hear); $("#ro-menu").onclick = routeStart;
+  }
+
+  // Richtungen: Wort → Pfeil und Pfeil → Wort
+  let DQ = null;
+  function dirStart() {
+    const W = window.ROUTE_WORDS;
+    const qs = [];
+    for (let n = 0; n < 10; n++) {
+      const back = n % 3 === 2;   // jede dritte Frage umgekehrt
+      if (back) { const d = gpick(["s", "l", "r", "b"]); qs.push({ back, d, w: W.find(w => w[3] === d && !w[0].includes(" ")) }); }
+      else qs.push({ back, w: gpick(W.filter(w => !qs.some(q => q.w === w))) });
+    }
+    DQ = { qs, i: 0, right: 0, t0: Date.now() };
+    dirCard();
+  }
+  function dirCard() {
+    const D = DQ;
+    if (D.i >= D.qs.length) return dirEnd();
+    const q = D.qs[D.i], w = q.w;
+    current = { rerender: dirCard };
+    TOKS = [];
+    const wordHTML = x => `<span class="jp">${esc(scriptText(x[0], x[1], x[0].includes(" ")))}</span>`;
+    const opts = q.back ? shuffle(window.ROUTE_WORDS.filter(x => !x[0].includes(" "))) : null;
+    show("Richtungen", `
+      <div class="stage-label"><span>Richtungen · ${D.right} richtig</span><span>${D.i + 1}/${D.qs.length}</span></div>
+      <div class="card center">
+        ${q.back ? `<div class="dir-big">${arrowIC(q.d, "arr-ic big")}</div><p class="muted">Welches Wort passt?</p>
+          <div class="options">${opts.map((x, i) => `<button class="option jp" data-i="${i}">${wordHTML(x)}</button>`).join("")}</div>`
+        : `<div class="dir-word">${wordHTML(w)}</div><button class="btn" id="dq-say" style="margin:6px auto 12px">${SPK} Anhören</button>
+          <div class="dir-pad">${["s", "l", "b", "r"].map(d => `<button class="ro-btn" data-d="${d}" aria-label="${ARR_DE[d]}">${arrowIC(d)}</button>`).join("")}</div>`}
+        <div id="area"></div>
+      </div>`, { back: routeStart });
+    if (!q.back) { say(w[0]); $("#dq-say").onclick = () => say(w[0]); }
+    const done = (ok, el, rightEl) => {
+      $app.querySelectorAll("[data-d],[data-i]").forEach(x => x.disabled = true);
+      if (ok) { D.right++; el.classList.add("ok"); } else { el.classList.add("bad"); if (rightEl) rightEl.classList.add("ok"); }
+      if (q.back) say(w[0]);
+      $("#area").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "✓ Richtig!" : "✗ Richtig wäre:"} ${wordHTML(w)} = ${esc(w[2])}</div>
+        <button class="btn ${ok ? "good" : "primary"}" id="dq-next">Weiter</button>`;
+      $("#dq-next").onclick = () => { D.i++; dirCard(); };
+      if (ok) setTimeout(() => { if (DQ === D && D.qs[D.i] === q) { D.i++; dirCard(); } }, 1100);
+    };
+    $app.querySelectorAll(".dir-pad [data-d]").forEach(b => b.onclick = () => done(b.dataset.d === w[3], b, $app.querySelector(`.dir-pad [data-d="${w[3]}"]`)));
+    $app.querySelectorAll(".options [data-i]").forEach(b => b.onclick = () => {
+      const x = opts[+b.dataset.i], ri = opts.findIndex(o => o[3] === q.d);
+      done(x[3] === q.d, b, $app.querySelectorAll(".options [data-i]")[ri]);
+    });
+  }
+  function dirEnd() {
+    const D = DQ, sec = Math.round((Date.now() - D.t0) / 1000);
+    current = null;
+    show("Richtungen", `<div class="card center"><div class="big-emoji">${D.right === D.qs.length ? "🏆" : "🌸"}</div>
+      <h2>${D.right} von ${D.qs.length} richtig</h2><p class="muted">in ${sec} Sekunden</p>
+      <button class="btn primary" id="dq-again">Nochmal</button><button class="btn" id="dq-menu">Zurück</button></div>`, { back: routeStart });
+    $("#dq-again").onclick = dirStart; $("#dq-menu").onclick = routeStart;
+  }
+
+  // Wo ist die Katze? – Positionswörter mit Bildern
+  function posScene(word, cls = "pos-svg") {
+    const cat = (x, y, s) => `<use href="#i-cat" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
+    const box = (x, y, w, h) => `<rect class="pos-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/><rect class="pos-lid" x="${x - 1.5}" y="${y}" width="${w + 3}" height="6" rx="1.5"/>`;
+    const table = `<rect class="pos-tab" x="22" y="38" width="76" height="6" rx="2"/><rect class="pos-tab" x="27" y="44" width="5" height="34"/><rect class="pos-tab" x="88" y="44" width="5" height="34"/>`;
+    const art = {
+      "うえ": table + cat(42, 5, 34),
+      "した": table + cat(44, 47, 32),
+      "なか": cat(40, 14, 40) + `<use href="#s-box" x="28" y="18" width="64" height="64"/>`,
+      "まえ": box(34, 34, 52, 44) + cat(39, 48, 42),
+      "うしろ": cat(40, 17, 40) + box(28, 40, 64, 38),
+      "よこ": box(12, 42, 50, 36) + cat(66, 42, 38),
+      "となり": `<use href="#c-dog" x="8" y="35" width="46" height="46"/>` + cat(62, 40, 40),
+      "あいだ": box(4, 50, 34, 28) + box(82, 50, 34, 28) + cat(41, 42, 38),
+    }[word];
+    return `<svg class="${cls}" viewBox="0 0 120 90" aria-hidden="true"><path class="pos-ground" d="M2 78 H118"/>${art}</svg>`;
+  }
+  let PQ = null;
+  function posStart() {
+    const order = shuffle(window.POS_WORDS);
+    const qs = Array.from({ length: 10 }, (_, n) => ({ w: order[n % order.length], pic: n % 2 === 1 }));
+    PQ = { qs, i: 0, right: 0, missed: [] };
+    posCard();
+  }
+  // Satz zum Bild: ねこは はこの なかに います。
+  function posSentence(w, gap) {
+    const th = w[3], tj = window.POS_THINGS[th][0], tde = window.POS_THINGS[th][1];
+    const thing = w[0] === "あいだ" ? `${th}=${tj}=${tde}|と|${th}=${tj}=${tde}` : `${th}=${tj}=${tde}`;
+    return `ねこ=猫=Katze|は|${thing}|の|${gap ? "_＿＿" : `${w[0]}=${w[1]}=${w[2]}`}|に|います。`;
+  }
+  function posCard() {
+    const P = PQ;
+    if (P.i >= P.qs.length) return posEnd();
+    const q = P.qs[P.i], w = q.w;
+    const clash = x => (w[0] === "よこ" && x[0] === "となり") || (w[0] === "となり" && x[0] === "よこ");
+    if (!q.opts) q.opts = shuffle([w, ...shuffle(window.POS_WORDS.filter(x => x !== w && !clash(x))).slice(0, 3)]);
+    current = { rerender: posCard };
+    TOKS = [];
+    const gapLine = parseLine(posSentence(w, true)).map(t => t.gap ? `<span class="gap">＿＿</span>` : tokHTML(t)).join(DB.settings.script === "romaji" ? " " : "");
+    show("Wo ist die Katze?", `
+      <div class="stage-label"><span>Wo ist die Katze? · ${P.right} richtig</span><span>${P.i + 1}/${P.qs.length}</span></div>
+      <div class="card">
+        ${q.pic ? `<div class="pos-q jp">${lineHTML(parseLine(posSentence(w)))}</div><button class="btn" id="pq-say">${SPK} Anhören</button>
+            <p class="muted center">Welches Bild passt?</p>
+            <div class="pos-grid">${q.opts.map((x, i) => `<button class="pos-pic" data-i="${i}">${posScene(x[0])}</button>`).join("")}</div>`
+          : `<div class="pos-one">${posScene(w[0])}</div><div class="pos-q jp">${gapLine}</div>
+            <div class="options pos-opts">${q.opts.map((x, i) => `<button class="option jp" data-i="${i}">${esc(scriptText(x[0], x[1]))}</button>`).join("")}</div>`}
+        <div id="area"></div>
+      </div>`, { back: routeStart });
+    const full = lineSay(parseLine(posSentence(w)));
+    if (q.pic) { say(full); $("#pq-say").onclick = () => say(full); }
+    $app.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+      const x = q.opts[+b.dataset.i], ok = x === w;
+      $app.querySelectorAll("[data-i]").forEach((y, i) => { y.disabled = true; if (q.opts[i] === w) y.classList.add("correct"); });
+      if (!ok) { b.classList.add("wrong"); P.missed.push(w); } else P.right++;
+      if (!q.pic) say(full);
+      $("#area").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "✓ Richtig!" : "✗ Leider falsch."}
+        <div class="jp">${esc(scriptText(w[0], w[1]))} = ${esc(w[2])}</div></div><button class="btn ${ok ? "good" : "primary"}" id="pq-next">Weiter</button>`;
+      $("#pq-next").onclick = () => { P.i++; posCard(); };
+    });
+  }
+  function posEnd() {
+    const P = PQ;
+    current = null;
+    const miss = uniqBy(P.missed, x => x[0]);
+    show("Wo ist die Katze?", `<div class="card center"><div class="big-emoji">${P.right === P.qs.length ? "🏆" : "🌸"}</div>
+      <h2>${P.right} von ${P.qs.length} richtig</h2>
+      ${miss.length ? `<p class="small">Nochmal anschauen:</p><div class="pos-grid">${miss.map(x => `<div class="pos-pic">${posScene(x[0])}<div class="jp">${esc(scriptText(x[0], x[1]))}</div><small>${esc(x[2])}</small></div>`).join("")}</div>` : ""}
+      ${tipBox("<span class=\"jp\">AはBの まえに います</span> = A ist vor B. Für Dinge sagt man <span class=\"jp\">あります</span>, für Menschen und Tiere <span class=\"jp\">います</span>. <span class=\"jp\">となり</span> nimmt man für Gleiches nebeneinander (Hund und Katze, zwei Häuser), sonst <span class=\"jp\">よこ</span>.")}
+      <button class="btn primary" id="pq-again">Nochmal</button><button class="btn" id="pq-menu">Zurück</button></div>`, { back: routeStart });
+    $("#pq-again").onclick = posStart; $("#pq-menu").onclick = routeStart;
   }
 
   // --- Kanji-Memory ---

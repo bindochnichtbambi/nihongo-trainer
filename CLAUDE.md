@@ -30,12 +30,12 @@ Persönliche Lern-App für Japanisch, gebaut für **eine Person**:
 - Familie (Stammbaum, bescheidene/höfliche Wörter, Anrede, Quiz)
 - Test (Kranich-Kachel: 10 oder 25 gemischte Fragen aus Wortschatz, Hören, Grammatik, Satzbau, Lesen, Kanji, Zahlen; Auswertung nach Bereichen, Origami-Kranich fliegt / hüpft / faltet sich zum Papier)
 - Reise-Spickzettel (breite Kachel unten, `js/travel.js`): Sätze nach Situation, „Zeigen“ = gross auf dem Bildschirm, ★ = „Meine“
-- Startseite: ganz oben Wochen-Karte (`streakHero`: Wolken mit Kranich über den Tagen 月–日 mit Datum, darunter Titel „れんぞく Lern-Serie“ und Tage am Stück; der Kranich sitzt auf der Wolke des letzten Lerntags und springt nach dem Lernen auf die Wolke von heute) und Sicherungs-Erinnerung
+- Startseite: ganz oben Wochen-Karte (`streakHero`: Wolken mit Kranich über den Tagen 月–日 mit Datum, darunter Titel „れんぞく Lern-Serie“, Tage am Stück und Tage gesamt (`DB.useDays`); der Kranich sitzt auf der Wolke des letzten Lerntags und springt nach dem Lernen auf die Wolke von heute) und Sicherungs-Erinnerung
 - Origami-Kranich (`#i-crane`, Test-Auswertung): flach ohne Kontur in rosé/rot/navy wie die anderen Symbole, Form nach Vorlage gespiegelt (Kopf links). Die Person hat viele Varianten verworfen – Form so lassen.
 - Haus (Bild von aussen mit Stockwerken, Grundriss 3LDK, Zimmer mit Möbeln; Wohnformen, Stockwerk-Lesungen, Quiz)
 - Kanji (Lernkarten mit Merkbild, Eselsbrücke, Lesungen, Beispielen; Lernrunden mit Wiederholung; Liste aller Kanji; Kana-Tabelle)
 - Schreiben (Kana und Kanji mit Strichprüfung; Diktat: Wort wird vorgelesen und mit dem Pinsel geschrieben, nur Zeichen aus den gewählten Gruppen)
-- Spiele (Kana-Regen, Sushi-Band, Satz-Puzzle, Kanji-Memory)
+- Spiele (Kana-Regen, Sushi-Band, Satz-Puzzle, Kanji-Memory, Weg finden mit 4 Varianten: Weg lesen / Weg hören auf dem Stadtplan, Richtungen, Wo ist die Katze? (Positionswörter); Was ist das? = Rätsel mit 3 Hinweisen, Antwort tippen oder 3 Antworten einblenden)
 - Einstellungen (blauer Knopf oben)
 
 ## Tech-Stack
@@ -66,7 +66,7 @@ Persönliche Lern-App für Japanisch, gebaut für **eine Person**:
 | `js/travel.js` | `TRAVEL`: Reise-Spickzettel, je Situation `items` `[kana, Japanisch zum Zeigen, deutsch, Hinweis?]` |
 | `js/dialogs.js` | 22 Dialoge (Lektion 1–18 und Reise), 13 Bücher (`STORIES`, nach Lektion sortiert), Szenen (`SCENES`), Glossar (`GLOSS`), Füllwörter (`FILLERS`). Rollen: `[Name, Avatar, Stimme?]`, Stimme m/f/g/b/o, sonst nach Avatar |
 | `js/grammar.js` | 24 Grammatik-Themen (u. a. höfliche Wörter お〜・ご〜・どちら) (`GRAMMAR`, Reihenfolge nach `l`) und Fragewörter (`QWORDS`) (eigene Erklärungen, Beispiele, Lückensätze; erste Antwort = richtig) |
-| `js/games-data.js` | Daten für die Spiele: Kana-Listen und Verwechslungspaare, Sushi-Kategorien, Satz-Puzzles |
+| `js/games-data.js` | Daten für die Spiele: Kana-Listen und Verwechslungspaare, Sushi-Kategorien, Satz-Puzzles, Rätsel (`RIDDLES`), Weg finden (`ROUTE_GOALS`, `ROUTE_STEPS`, `ROUTE_WORDS`), Positionen (`POS_WORDS`) |
 | `js/tadoku.js` | Linkliste zu kostenlosen Tadoku-Büchern (nur Titel und ID) |
 | `sw.js` | Service Worker mit `VERSION` und `FILES` |
 | `tools/serve.ps1` | Mini-Webserver zum lokalen Testen (PowerShell 7) |
@@ -84,6 +84,7 @@ Persönliche Lern-App für Japanisch, gebaut für **eine Person**:
 - `test` – Test: `len` (10/25), `best` je Länge in %, `count`
 - `backupAt` / `backupSnooze` – letzte Sicherung / „Später“ (Erinnerung nach 14 Tagen)
 - `streakBest`, `streakSeen` – Rekord der Lern-Serie, Tag an dem der Kranich-Sprung gezeigt wurde
+- `useDays` – alle Tage, an denen die App benutzt wurde (Startseite geöffnet; beim ersten Mal aus `log` übernommen), für „gesamt X Tage“
 - `tripFav`, `tripTab` – gemerkte Sätze und letzte Situation im Spickzettel
 - `dlg[id].listen` – bestes Ergebnis „Hören“ eines Gesprächs
 - `games` – Rekorde und Spiel-Einstellungen (`games.mem` = Kanji-Memory: Modus, Gruppe, Bestwerte)

@@ -1,9 +1,18 @@
-# Übergabe – Stand 21.11.2026
+# Übergabe – Stand 11.12.2026
 
-Online-Version **v47** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
+Online-Version **v47** (lokal fertig: v48) (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
 Git ist auf diesem Computer installiert (`C:\Program Files\Git\cmd\git.exe`), Anmeldung bei GitHub läuft über den Browser. Hochladen am besten im Terminal-Tab des Benutzers (`git push`), weil die Anmeldung dort ein Fenster öffnen kann.
 
 Konzept, Technik und Konventionen stehen in `CLAUDE.md`.
+
+## Neu in v48 (11.12.2026, lokal getestet)
+
+- **Buch „Der Weg zur Arbeit“**: はやい (速い) heisst jetzt „schnell“. Allgemein: Beim Nachschlagen eines Wortes (lange drücken) zählt zuerst das Kanji, damit 早い (früh) und 速い (schnell) nicht verwechselt werden (`tokDe`).
+- **Vokabeln lernen**: Japanisch in der Klammer der Übersetzung verrät die Lösung nicht mehr. Bei Fragen „Deutsch → Japanisch“ wird das gesuchte Wort durch ＿＿ ersetzt (`deQ`, z. B. „etwa (〜＿＿)“), bei Antwort-Möglichkeiten auf Deutsch fällt die Klammer weg (`dePlain`). Gilt auch im Test.
+- **Neues Spiel „Weg finden“** (Kachel bei den Spielen, bewusst keine eigene Startseiten-Kachel): Weg lesen und Weg hören (Stadtplan 4×4, Pfeile ↑ ← →, am Schluss das Ziel rechts/links antippen; beim Hören ist der Text versteckt), Richtungen (Wort ↔ Pfeil), Wo ist die Katze? (うえ・した・なか・まえ・うしろ・よこ・となり・あいだ mit Bildern).
+- **Lern-Serie**: statt „Rekord“ steht jetzt „X Tage am Stück · gesamt Y Tage“. Gesamt = Tage, an denen die App geöffnet wurde (`DB.useDays`, anfangs aus den bisherigen Lerntagen in `DB.log`). `streakBest` wird weiter gespeichert, aber nicht mehr angezeigt.
+- **Neues Spiel „Was ist das?“**: 3 Hinweise nacheinander, dann これは なんですか。 Antwort tippen (Kana, Kanji, Romaji) oder „3 Antworten zeigen“. Punkte 4/3/2 je nach Hinweisen, 1 mit Auswahl. Rekord in `DB.games.riddle`, Wege in `routeR`/`routeH`.
+
 
 ## Neu in v47 (21.11.2026, online)
 

@@ -643,7 +643,7 @@ h1, h2, .tile b, .btn, .stat b { font-family: var(--sans); }
 /* Kanji */
 .kpic { width: 56px; height: 56px; flex: none; }
 .kpic.big { width: 96px; height: 96px; }
-.kpic-num { font: 700 24px var(--sans); fill: var(--a, #273560); }
+.kpic-num { font: 700 24px var(--sans); fill: var(--text); }
 .kpic-dir text { font: 700 9px var(--sans); fill: var(--a, #273560); text-anchor: middle; }
 .k-card { padding: 16px; }
 .k-top { display: flex; align-items: center; justify-content: center; gap: 22px; }
@@ -1027,3 +1027,77 @@ h1, h2, .tile b, .btn, .stat b { font-family: var(--sans); }
 .dict-say .ic { width: 34px; height: 34px; vertical-align: middle; }
 .de-tag { display: inline-block; font: 700 10px var(--sans); letter-spacing: .5px; background: var(--a); color: var(--c); border-radius: 4px; padding: 2px 4px; vertical-align: 1px; }
 .spk .ic { color: inherit; }
+
+/* ---------- Spiel: Was ist das? ---------- */
+.rd-hints { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
+.rd-hints li { display: flex; gap: 10px; align-items: center; font-size: 20px; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.rd-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 14px var(--sans); display: grid; place-items: center; }
+.rd-q { font-size: 24px; font-weight: 600; text-align: center; margin: 12px 0 6px; color: var(--accent); }
+.rd-tools { margin: 6px 0 12px; }
+.rd-tools .btn { flex: 1; }
+.rd-opts { margin-top: 12px; }
+.rd-opts .option { text-align: center; }
+#rd-opts { margin-top: 10px; width: 100%; }
+
+/* ---------- Spiel: Weg finden ---------- */
+.arr-ic { width: 34px; height: 34px; fill: currentColor; display: block; margin: 0 auto; }
+.arr-ic.big { width: 96px; height: 96px; color: var(--accent); }
+.ro-card { padding: 12px; }
+.ro-text { margin-bottom: 8px; }
+.ro-line { font-size: 16.5px; padding: 5px 10px; border-radius: 12px; margin: 4px 0; max-width: 92%; }
+.ro-line.a { background: var(--surface-2); }
+.ro-line.b { background: var(--tile-b); margin-left: auto; }
+.ro-play { margin-top: 4px; padding: 8px 12px; font-size: 14px; }
+.ro-hear { display: flex; gap: 10px; }
+.ro-hear .btn { flex: 1; }
+.ro-map { width: 100%; max-width: 270px; display: block; margin: 0 auto; }
+.ro-streets path { stroke: color-mix(in srgb, var(--text) 16%, var(--surface)); stroke-width: 14; stroke-linecap: round; fill: none; }
+.ro-blk { fill: var(--surface-2); }
+.ro-blk.park { fill: color-mix(in srgb, var(--good) 20%, var(--surface)); }
+.ro-roof { fill: color-mix(in srgb, var(--text) 20%, var(--surface-2)); }
+.ro-trail { fill: none; stroke: var(--accent); stroke-width: 4; stroke-dasharray: 6 5; stroke-linecap: round; stroke-linejoin: round; }
+.ro-start { fill: var(--accent); opacity: .5; }
+.ro-me { transition: transform .45s ease; }
+.ro-me circle { fill: var(--accent); stroke: #fff; stroke-width: 2.5; }
+.ro-me path { fill: #fff; }
+.ro-cell.cand { cursor: pointer; }
+.ro-cell.cand .ro-blk { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; animation: roPulse 1s ease-in-out infinite alternate; }
+@keyframes roPulse { from { stroke-opacity: 1; } to { stroke-opacity: .25; } }
+.ro-cell.bad .ro-blk { fill: var(--bad-soft); }
+.ro-goalbg { fill: var(--surface); stroke: var(--good); stroke-width: 3; }
+.ro-goaltxt { font: 700 15px var(--jp); fill: var(--text); }
+.ro-msg { text-align: center; min-height: 24px; margin: 8px 0; font-size: 15px; }
+.ro-msg.no { color: var(--bad); }
+.ro-msg.ok b, .ro-msg.no b { font-size: 18px; }
+.ro-pad, .dir-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto; }
+.dir-pad { grid-template-areas: ". s ." "l b r"; }
+.dir-pad [data-d="s"] { grid-area: s; } .dir-pad [data-d="l"] { grid-area: l; } .dir-pad [data-d="b"] { grid-area: b; } .dir-pad [data-d="r"] { grid-area: r; }
+.ro-btn { border: 0; border-radius: 16px; background: var(--text); color: var(--surface); padding: 11px 0; cursor: pointer; touch-action: manipulation; box-shadow: var(--shadow); }
+.ro-btn:active { transform: scale(.96); }
+.ro-btn.bad { background: var(--bad); animation: roShake .3s; }
+.ro-btn.ok { background: var(--good); }
+.ro-btn.hint { box-shadow: 0 0 0 4px var(--accent); }
+.ro-btn:disabled { opacity: .55; }
+.ro-btn.ok:disabled, .ro-btn.bad:disabled { opacity: 1; }
+@keyframes roShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.dir-word { font-size: 30px; font-weight: 600; margin: 14px 0 4px; }
+.dir-big { margin: 6px 0; }
+.options .option.ok { border-color: var(--good); background: var(--good-soft); }
+.options .option.bad { border-color: var(--bad); background: var(--bad-soft); }
+
+/* ---------- Spiel: Wo ist die Katze? ---------- */
+.pos-svg { width: 100%; display: block; }
+.pos-ground { stroke: var(--line); stroke-width: 1.5; }
+.pos-box { fill: #e6b98a; }
+.pos-lid { fill: #c98d55; }
+.pos-tab { fill: var(--text); }
+.pos-one { max-width: 300px; margin: 0 auto 6px; background: var(--surface-2); border-radius: 14px; padding: 6px; }
+.pos-q { font-size: 21px; text-align: center; margin: 8px 0 10px; }
+.pos-q .gap { color: var(--accent); font-weight: 700; padding: 0 2px; }
+#pq-say { display: block; margin: 0 auto; }
+.pos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.pos-pic { border: 2px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 4px; cursor: pointer; font-size: 16px; }
+.pos-pic small { display: block; opacity: .75; }
+.pos-pic.correct { border-color: var(--good); background: var(--good-soft); }
+.pos-pic.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.pos-opts .option { text-align: center; }
