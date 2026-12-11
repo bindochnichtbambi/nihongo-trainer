@@ -1,11 +1,11 @@
 # Übergabe – Stand 11.12.2026
 
-Online-Version **v47** (lokal fertig: v48) (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
+Online-Version **v48** (`sw.js`): https://bindochnichtbambi.github.io/nihongo-trainer/
 Git ist auf diesem Computer installiert (`C:\Program Files\Git\cmd\git.exe`), Anmeldung bei GitHub läuft über den Browser. Hochladen am besten im Terminal-Tab des Benutzers (`git push`), weil die Anmeldung dort ein Fenster öffnen kann.
 
 Konzept, Technik und Konventionen stehen in `CLAUDE.md`.
 
-## Neu in v48 (11.12.2026, lokal getestet)
+## Neu in v48 (11.12.2026, online)
 
 - **Buch „Der Weg zur Arbeit“**: はやい (速い) heisst jetzt „schnell“. Allgemein: Beim Nachschlagen eines Wortes (lange drücken) zählt zuerst das Kanji, damit 早い (früh) und 速い (schnell) nicht verwechselt werden (`tokDe`).
 - **Vokabeln lernen**: Japanisch in der Klammer der Übersetzung verrät die Lösung nicht mehr. Bei Fragen „Deutsch → Japanisch“ wird das gesuchte Wort durch ＿＿ ersetzt (`deQ`, z. B. „etwa (〜＿＿)“), bei Antwort-Möglichkeiten auf Deutsch fällt die Klammer weg (`dePlain`). Gilt auch im Test.
