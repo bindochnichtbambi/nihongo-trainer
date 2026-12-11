@@ -1101,3 +1101,4 @@ h1, h2, .tile b, .btn, .stat b { font-family: var(--sans); }
 .pos-pic.correct { border-color: var(--good); background: var(--good-soft); }
 .pos-pic.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .pos-opts .option { text-align: center; }
+.pos-tape { fill: #f3e6c4; opacity: .95; }

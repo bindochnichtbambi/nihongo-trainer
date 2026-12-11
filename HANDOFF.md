@@ -5,6 +5,11 @@ Git ist auf diesem Computer installiert (`C:\Program Files\Git\cmd\git.exe`), An
 
 Konzept, Technik und Konventionen stehen in `CLAUDE.md`.
 
+## Neu in v49 (11.12.2026, lokal getestet)
+
+- **Was ist das?**: Bei einigen Hinweis-Wörtern stand das Deutsche im Kanji-Feld (z. B. `いちご=Erdbeeren`), dadurch las die Stimme Deutsch vor. Format ist immer `kana=kanji=deutsch`, ohne Kanji also `タイヤ==Räder`. Alle Hinweis-Wörter haben jetzt eine Übersetzung (im Browser gegen Wortschatz/GLOSS geprüft).
+- **Wo ist die Katze?**: Schachteln sind zugeklebt (Klebeband `.pos-tape`), bei うしろ schaut der Schwanz seitlich hinter der Schachtel hervor – nicht mehr mit なか (offene Schachtel) zu verwechseln.
+
 ## Neu in v48 (11.12.2026, online)
 
 - **Buch „Der Weg zur Arbeit“**: はやい (速い) heisst jetzt „schnell“. Allgemein: Beim Nachschlagen eines Wortes (lange drücken) zählt zuerst das Kanji, damit 早い (früh) und 速い (schnell) nicht verwechselt werden (`tokDe`).

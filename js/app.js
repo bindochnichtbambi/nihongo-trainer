@@ -3604,14 +3604,15 @@
   // Wo ist die Katze? – Positionswörter mit Bildern
   function posScene(word, cls = "pos-svg") {
     const cat = (x, y, s) => `<use href="#i-cat" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
-    const box = (x, y, w, h) => `<rect class="pos-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/><rect class="pos-lid" x="${x - 1.5}" y="${y}" width="${w + 3}" height="6" rx="1.5"/>`;
+    // zugeklebte Schachtel: Deckel und Klebeband, damit klar ist, dass nichts drin sein kann
+    const box = (x, y, w, h) => `<rect class="pos-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/><rect class="pos-lid" x="${x - 1.5}" y="${y}" width="${w + 3}" height="6" rx="1.5"/><rect class="pos-tape" x="${x + w / 2 - 4}" y="${y}" width="8" height="${Math.round(h * .55)}"/>`;
     const table = `<rect class="pos-tab" x="22" y="38" width="76" height="6" rx="2"/><rect class="pos-tab" x="27" y="44" width="5" height="34"/><rect class="pos-tab" x="88" y="44" width="5" height="34"/>`;
     const art = {
       "うえ": table + cat(42, 5, 34),
       "した": table + cat(44, 47, 32),
       "なか": cat(40, 14, 40) + `<use href="#s-box" x="28" y="18" width="64" height="64"/>`,
       "まえ": box(34, 34, 52, 44) + cat(39, 48, 42),
-      "うしろ": cat(40, 17, 40) + box(28, 40, 64, 38),
+      "うしろ": cat(50, 17, 40) + box(18, 40, 60, 38),
       "よこ": box(12, 42, 50, 36) + cat(66, 42, 38),
       "となり": `<use href="#c-dog" x="8" y="35" width="46" height="46"/>` + cat(62, 40, 40),
       "あいだ": box(4, 50, 34, 28) + box(82, 50, 34, 28) + cat(41, 42, 38),
